@@ -1,38 +1,37 @@
-# Aisled v1.01 — first public release
+# Aisled v1.02-alpha — cloud sync (alpha)
 
-Aisled is a phone-first grocery list that reorders itself to match the way you walk through your store. Map your supermarket or drugstore once, write your items naturally, and get a flat shopping list in walking order, colour-coded by aisle.
+Aisled is a phone-first grocery list that reorders itself to match the way you walk through your store. This alpha adds **optional cloud sync** through storage you already have, and removes the encrypted backup.
 
 **English** · [Deutsch](#deutsch)
 
 ## English
 
-### What's in this release
+### What's new in 1.02-alpha
 
-- **Your Store (Step 1):** a checklist of your stores for today's trip. Tick one or several supermarkets or drugstores (17 or 21 stops); any store can be unticked again, and while nothing is ticked Next step, Items and List stay blocked. Add more stores at any time.
-- **Layout editor:** reorder stops by dragging, rename them, change categories, add or remove stops, and colour each stop from a 16-colour palette, your own colour or the default. Optional stops (Toys, Multimedia, Promotions) can be added with one tap.
-- **Items (Step 2):** write items like a note — bullets, numbering and quantities with English or German units (`500 g`, `2 cans`, `1 bunch`, `2 Stück`, `1 Dose`, `1 Bund`) stay together. A live preview shows where each item lands; unknown items wait for a stop pick. Create a list, or add another list to the store from the same screen.
-- **List (Step 3):** stacked lists in visiting order, with your own visit order, asked for on first arrival when two or more picked stores have items. Every list shows its progress and a finished list folds down to a single "Finished" line. Share to a chat app, copy, or save as `.txt`.
-- **Settings:** Larger view, Colorblind mode, Light / Dark / OLED black themes, picked-up items at the bottom, selective backup export and import (settings, all or specific layouts, custom colours; add or replace on import), and a guarded "Reset everything".
-- **English and German** throughout (German and light theme are the defaults), no account and no tracking — everything stays on your device. The Android app is fully offline.
-- **Installable web app:** the website ships a web manifest and icons, so Chrome, Edge and Safari can install it as an app in its own window.
+- **Cloud sync (optional):** keep your stores, stops, lists and items in step across devices through **Nextcloud / ownCloud or any WebDAV server**, or an **S3-compatible bucket** (Amazon S3, Cloudflare R2, Backblaze B2, MinIO). There is no Aisled server in between — the app reads and writes one file (`aisled.zip`) in your storage. Off until you set it up under **Settings → Set up cloud sync**.
+- **Setup and management:** pick WebDAV or S3, fill in the address and login, and press Connect. A status pill shows the state; **Sync now** asks for a sync immediately; **Reconnect** retries when the login has expired; **Disconnect** (with an inline confirmation) stops syncing on that device and leaves both your local lists and the file in your storage untouched.
+- **Merging:** the sync file is a plain zip of small records (one per store, list and item). Connecting a second device merges both sides field by field, so ticking an item on one phone does not wipe an item added on the other; deleting a store, list or item carries over too. The open store/list, language, theme, accessibility settings, today's trip selection and the unfinished note stay on each device.
+- **Clear errors in English and German:** wrong login, unreachable storage (including a missing CORS rule), storage that refuses writes, a file from another app, a file from a newer Aisled, and a file still holding data from the earlier encrypted setup each get their own message.
+- **Removed — encrypted backup:** the passphrase-protected `.aisled` backup is gone, along with its passphrase prompt. Sync files are **not encrypted**: anyone who can open the file in your storage can read your lists. The login stays on the device. The JSON backup file (export/import), the share sheet and **Save .txt** are unchanged.
 
 ### Downloads
 
 | Asset | What it is |
 |---|---|
-| `aisled-1.01.apk` | Android app (debug-signed, package `app.aisled.mobile`, Android 8.0+). Copy it to your phone, allow "install unknown apps", and install. Data stays on the device. |
-| `aisled-server-1.01.zip` | The built web app plus `server.mjs` — unzip on any server with Node.js 24+ or Bun, then run `PORT=8080 node server.mjs`. |
-| Docker image | `docker pull ghcr.io/jochenpillum/aisled:1.01` (or `:latest`), then `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest`. |
+| `aisled-1.02-alpha.apk` | Android app (debug-signed, package `app.aisled.mobile`, Android 8.0+, version 1.02-alpha, versionCode 3). Copy it to your phone, allow "install unknown apps", and install. |
+| `aisled-server-1.02-alpha.zip` | The built web app plus `server.mjs` — unzip on any server with Node.js 24+ or Bun, then run `PORT=8080 node server.mjs`. |
+| Docker image | `docker pull ghcr.io/jochenpillum/aisled:1.02-alpha` (also tagged `:latest`), then `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest`. |
 | Source code | `.zip` and `.tar.gz` archives generated by GitHub. |
 
-The repository lives at `github.com/JochenPillum/Aisled`; registry names are lowercase, so the image is `ghcr.io/jochenpillum/aisled`.
+The repository lives at `github.com/JochenPillum/Aisled`; registry names are lowercase, so the image is `ghcr.io/jochenpillum/aisled`. The website is published at `https://jochenpillum.github.io/Aisled/`.
 
 ### Good to know
 
-- **The APK is debug-signed** for sideloading and testing. It is not a Play Store build; see `mobile/README.md` for release signing.
-- **Android only.** iOS is not supported.
-- **Not verified on a real device:** the native share sheet, the system "save as" picker for `.txt` and backup files, and the hardware back button were reviewed in code and covered by logic tests only, not exercised on a phone. Everything else was checked by hand in a phone-sized browser view.
-- **Web app:** host `dist/` yourself (static hosting or GitHub Pages) or use the server bundle / Docker image above. The repository's GitHub Pages workflow publishes `dist/` on every push to `main` — enable it once under Settings → Pages → Source: GitHub Actions. The web version has no service worker, so an installed web app still loads from the network on a cold start.
+- **Cloud sync is a first alpha.** The merge logic, the sync engine and the two-device merge with the storage library are covered by automated tests (282 tests in total), but a real connection to a real Nextcloud/WebDAV/S3 account and syncing between two real phones have **not** been exercised yet. Try it with a copy of your lists first.
+- **Storage rules apply:** a WebDAV or S3 server must allow browser requests from the page's origin (CORS: `GET`, `PUT`, `HEAD` and the `ETag` header for S3). The app explains this when a connection fails. Google Drive is not supported. There is no passphrase and no end-to-end encryption.
+- **The APK is debug-signed** for sideloading and testing. It is not a Play Store build; see `mobile/README.md` for release signing. **Android only** — iOS is not supported.
+- **Not verified on a real device:** the native share sheet, the system "save as" picker for `.txt` files, and the hardware back button.
+- **Everything from 1.01 is still here:** store checklist, layout editor, natural-language items with English and German units, walking-order lists with your own visit order, sharing, selective JSON backup, English and German (German and light theme by default), no account and no tracking. The Android app works fully offline; cloud sync is the only network feature and is off by default.
 - **Full history:** what changed in each version is listed in `CHANGELOG.md`.
 
 ### License and how this was made
@@ -43,35 +42,34 @@ EUPL-1.2 (see `LICENSE`). Copyright © 2026 JochenPillum. Aisled is written enti
 
 ## Deutsch
 
-Aisled ist eine Einkaufsliste fürs Handy, die sich automatisch an deine Laufrichtung im Laden anpasst. Trag die Stationen deines Supermarkts oder Drogeriemarkts einmal ein, schreib deine Artikel ganz normal auf und bekommst eine flache Einkaufsliste in Gehrichtung, farblich nach Station sortiert.
+Aisled ist eine Einkaufsliste fürs Handy, die sich automatisch an deine Laufrichtung im Laden anpasst. Diese Alpha bringt **optionalen Cloud-Sync** über einen Speicher, den du schon hast, und entfernt das verschlüsselte Backup.
 
-### Was in diesem Release steckt
+### Was in 1.02-alpha neu ist
 
-- **Dein Laden (Schritt 1):** eine Checkliste deiner Läden für den heutigen Einkauf. Hake einen oder mehrere Supermärkte bzw. Drogeriemärkte ab (17 oder 21 Stationen); jeder Laden lässt sich wieder abhaken, und solange nichts abgehakt ist, bleiben „Nächster Schritt“, „Artikel“ und „Liste“ gesperrt. Weitere Läden kannst du jederzeit hinzufügen.
-- **Layout-Editor:** Stationen per Ziehen umsortieren, umbenennen, Kategorien ändern, Stationen hinzufügen oder entfernen und jede Station einfärben — aus 16 Farben, mit eigenem Farbwähler oder Standardfarbe. Optionale Stationen (Spielwaren, Multimedia, Aktionsware) kommen per Tipp dazu.
-- **Artikel (Schritt 2):** Artikel wie in einer Notiz schreiben — Aufzählungen, Nummerierung und Mengen mit deutschen oder englischen Einheiten (`500 g`, `2 Dosen`, `1 Bund`, `2 Stück`, `2 cans`, `1 bunch`) bleiben zusammen. Eine Live-Vorschau zeigt, wo jeder Artikel landet; unbekannte Artikel warten auf eine Stationsauswahl. Erstelle eine Liste oder füge dem Laden direkt aus demselben Bildschirm eine weitere Liste hinzu.
-- **Liste (Schritt 3):** gestapelte Listen in Besuchsreihenfolge — nach deiner eigenen Reihenfolge wirst du beim ersten Öffnen gefragt, sobald zwei oder mehr abgehakte Läden Artikel haben. Jede Liste zeigt ihren Fortschritt, und eine fertige Liste klappt zu einer einzelnen Zeile „Fertig“ zusammen. An eine Chat-App senden, kopieren oder als `.txt` speichern.
-- **Einstellungen:** Größere Ansicht, Farbenblind-Modus, Design Hell / Dunkel / OLED-Schwarz, abgehakte Artikel nach unten, selektiver Backup-Export und -Import (Einstellungen, alle oder bestimmte Layouts, eigene Farben; beim Import hinzufügen oder ersetzen) sowie ein abgesichertes „Alles zurücksetzen“.
-- **Deutsch und Englisch** in der ganzen App (Deutsch und helles Design sind voreingestellt), kein Konto, kein Tracking — alles bleibt auf deinem Gerät. Die Android-App funktioniert komplett offline.
-- **Installierbare Web-App:** Die Website bringt ein Web-Manifest und Symbole mit, deshalb können Chrome, Edge und Safari sie als App in einem eigenen Fenster installieren.
+- **Cloud-Sync (optional):** halte deine Läden, Stationen, Listen und Artikel über Geräte hinweg auf demselben Stand — über **Nextcloud / ownCloud oder einen beliebigen WebDAV-Server** oder einen **S3-kompatiblen Bucket** (Amazon S3, Cloudflare R2, Backblaze B2, MinIO). Dazwischen liegt kein Aisled-Server — die App liest und schreibt eine Datei (`aisled.zip`) in deinem Speicher. Standardmäßig aus, bis du es unter **Einstellungen → Cloud-Sync einrichten** einrichtest.
+- **Einrichten und verwalten:** WebDAV oder S3 wählen, Adresse und Zugang eintragen und auf „Verbinden“ tippen. Eine Status-Plakette zeigt den Zustand; **Jetzt abgleichen** stößt einen Abgleich sofort an; **Neu verbinden** versucht es mit den gespeicherten Daten erneut, wenn der Zugang abgelaufen ist; **Verbindung trennen** (mit Rückfrage direkt im Dialog) beendet den Abgleich auf diesem Gerät und lässt deine lokalen Listen sowie die Datei in deinem Speicher unangetastet.
+- **Zusammenführen:** Die Sync-Datei ist ein einfaches Zip aus kleinen Datensätzen (je einem pro Laden, Liste und Artikel). Beim Verbinden eines zweiten Geräts werden beide Seiten Feld für Feld zusammengeführt — ein abgehakter Artikel auf dem einen Handy löscht also keinen neu hinzugefügten Artikel auf dem anderen; auch das Löschen eines Ladens, einer Liste oder eines Artikels wird übertragen. Geöffneter Laden bzw. geöffnete Liste, Sprache, Design, Barrierefreiheit, die Einkaufsauswahl von heute und die unfertige Notiz bleiben auf jedem Gerät.
+- **Klare Fehlermeldungen auf Deutsch und Englisch:** falscher Zugang, nicht erreichbarer Speicher (auch bei fehlender CORS-Regel), Speicher, der Schreiben verweigert, eine Datei einer anderen App, eine Datei einer neueren Aisled-Version und eine Datei mit Daten aus dem früheren verschlüsselten Setup bekommen jeweils eine eigene Meldung.
+- **Entfernt — verschlüsseltes Backup:** Das passwortgeschützte `.aisled`-Backup ist weg, samt Passwortabfrage. Sync-Dateien sind **nicht verschlüsselt**: Wer die Datei in deinem Speicher öffnen kann, kann deine Listen lesen. Der Zugang bleibt auf dem Gerät. Die JSON-Backupdatei (Export/Import), die Teilen-Ansicht und **.txt speichern** bleiben unverändert.
 
 ### Downloads
 
 | Datei | Was es ist |
 |---|---|
-| `aisled-1.01.apk` | Android-App (mit Debug-Schlüssel signiert, Paket `app.aisled.mobile`, Android 8.0+). Aufs Handy kopieren, „Unbekannte Apps installieren“ erlauben und installieren. Die Daten bleiben auf dem Gerät. |
-| `aisled-server-1.01.zip` | Die gebaute Web-App plus `server.mjs` — auf einem Server mit Node.js 24+ oder Bun entpacken und `PORT=8080 node server.mjs` starten. |
-| Docker-Image | `docker pull ghcr.io/jochenpillum/aisled:1.01` (oder `:latest`), dann `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest`. |
+| `aisled-1.02-alpha.apk` | Android-App (mit Debug-Schlüssel signiert, Paket `app.aisled.mobile`, Android 8.0+, Version 1.02-alpha, versionCode 3). Aufs Handy kopieren, „Unbekannte Apps installieren“ erlauben und installieren. |
+| `aisled-server-1.02-alpha.zip` | Die gebaute Web-App plus `server.mjs` — auf einem Server mit Node.js 24+ oder Bun entpacken und `PORT=8080 node server.mjs` starten. |
+| Docker-Image | `docker pull ghcr.io/jochenpillum/aisled:1.02-alpha` (auch als `:latest`), dann `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest`. |
 | Quellcode | `.zip`- und `.tar.gz`-Archive, die GitHub automatisch erzeugt. |
 
-Das Repository liegt unter `github.com/JochenPillum/Aisled`; Registry-Namen sind klein geschrieben, das Image heißt also `ghcr.io/jochenpillum/aisled`.
+Das Repository liegt unter `github.com/JochenPillum/Aisled`; Registry-Namen sind klein geschrieben, das Image heißt also `ghcr.io/jochenpillum/aisled`. Die Website liegt unter `https://jochenpillum.github.io/Aisled/`.
 
 ### Gut zu wissen
 
-- **Die APK ist mit einem Debug-Schlüssel signiert** — zum Sideloaden und Testen. Sie ist kein Play-Store-Build; siehe `mobile/README.md` zum Signieren von Release-Builds.
-- **Nur Android.** iOS wird nicht unterstützt.
-- **Nicht auf einem echten Gerät geprüft:** die native Teilen-Ansicht, der System-Dialog „Speichern unter“ für `.txt`- und Backup-Dateien sowie die Hardware-Zurück-Taste wurden nur im Code geprüft und durch Logik-Tests abgedeckt, nicht auf einem Handy ausprobiert. Alles andere wurde von Hand in einer Handy-Ansicht im Browser durchgeklickt.
-- **Web-App:** `dist/` selbst hosten (statisches Hosting oder GitHub Pages) oder das Server-Paket / Docker-Image oben nutzen. Der GitHub-Pages-Workflow des Repositories veröffentlicht `dist/` bei jedem Push auf `main` — aktiviere ihn einmalig unter Settings → Pages → Source: GitHub Actions. Die Web-Version hat keinen Service Worker, eine installierte Web-App lädt beim Kaltstart also weiterhin aus dem Netz.
+- **Cloud-Sync ist eine erste Alpha.** Zusammenführungslogik, Sync-Engine und die Zusammenführung zweier Geräte mit der Speicher-Bibliothek sind durch automatische Tests abgedeckt (insgesamt 282 Tests), eine echte Verbindung zu einem echten Nextcloud-/WebDAV-/S3-Konto und der Abgleich zwischen zwei echten Handys wurden aber **noch nicht** ausprobiert. Probiere es zuerst mit einer Kopie deiner Listen aus.
+- **Es gelten die Regeln des Speichers:** Ein WebDAV- oder S3-Server muss Anfragen aus dem Browser von der Herkunft der Seite erlauben (CORS: `GET`, `PUT`, `HEAD` und der `ETag`-Header bei S3). Die App erklärt das, wenn eine Verbindung fehlschlägt. Google Drive wird nicht unterstützt. Es gibt kein Passwort und keine Ende-zu-Ende-Verschlüsselung.
+- **Die APK ist mit einem Debug-Schlüssel signiert** — zum Sideloaden und Testen. Sie ist kein Play-Store-Build; siehe `mobile/README.md` zum Signieren von Release-Builds. **Nur Android** — iOS wird nicht unterstützt.
+- **Nicht auf einem echten Gerät geprüft:** die native Teilen-Ansicht, der System-Dialog „Speichern unter“ für `.txt`-Dateien und die Hardware-Zurück-Taste.
+- **Alles aus 1.01 ist weiterhin da:** Laden-Checkliste, Layout-Editor, natürlichsprachige Artikel mit deutschen und englischen Einheiten, Gehlisten in deiner eigenen Besuchsreihenfolge, Teilen, selektives JSON-Backup, Deutsch und Englisch (Deutsch und helles Design voreingestellt), kein Konto und kein Tracking. Die Android-App funktioniert komplett offline; Cloud-Sync ist die einzige Netzwerkfunktion und standardmäßig aus.
 - **Vollständiger Verlauf:** Was sich in welcher Version geändert hat, steht in `CHANGELOG.md`.
 
 ### Lizenz und Entstehung

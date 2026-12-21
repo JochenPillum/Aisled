@@ -13,13 +13,15 @@ export default defineConfig({
   test: {
     // aisled-github/ is a copy of this project exported for GitHub and
     // aisled-server/ is generated output — neither should run tests twice.
-    exclude: ["**/node_modules/**", "**/dist/**", "aisled-github/**", "aisled-server/**", "mobile/**"],
+    // .pdtmp*/ folders are stray upload temp folders; if one ever lands in the
+    // repo it must not be picked up here.
+    exclude: ["**/node_modules/**", "**/dist/**", "**/.pdtmp*/**", "aisled-github/**", "aisled-server/**", "mobile/**"],
   },
   lint: {
     // aisled-server/ is generated output (the packed, minified site) and
     // mobile/ is a separate Capacitor project with its own tooling — neither
     // is hand-written source of the web app.
-    ignorePatterns: ["aisled-server/**", "aisled-github/**", "dist/**", "mobile/**"],
+    ignorePatterns: ["**/.pdtmp*/**", "aisled-server/**", "aisled-github/**", "dist/**", "mobile/**"],
     plugins: ["react", "typescript", "oxc"],
     rules: {
       "react/rules-of-hooks": "error",

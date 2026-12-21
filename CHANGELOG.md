@@ -2,11 +2,39 @@
 
 All notable changes to Aisled are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version numbers follow
-the app's own scheme (`1.01`, `1.02`, …).
+the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 
 **English** · [Deutsch](#deutsch)
 
 ## English
+
+### [1.02-alpha] — 2026-12-21 — cloud sync (alpha)
+
+An early alpha of optional cloud sync, plus one important removal: the encrypted backup is gone. Aisled still works completely on the device, exactly as before.
+
+#### Added
+
+- **Cloud sync (optional):** Settings → Cloud sync keeps your stores, stops, lists and items in step across devices through storage you already have — **Nextcloud / ownCloud or any WebDAV server**, or an **S3-compatible bucket** (Amazon S3, Cloudflare R2, Backblaze B2, MinIO). There is no Aisled server in between; the app reads and writes one file (`aisled.zip`) in your storage.
+- **Setup and management:** choose WebDAV or S3, fill in the address and login, and press Connect. A status pill shows the state (Synced, Syncing…, Needs attention…). **Sync now** asks for a sync immediately; if the login has expired, **Reconnect** retries with the saved details; **Disconnect** (with an inline confirmation) stops syncing on that device and leaves both your local lists and the file in your storage untouched.
+- **How it merges:** the file is a plain zip of small records (one per store, list and item). Connecting on a second device merges both sides field by field, so ticking an item on one phone does not wipe an item added on the other. Deletions of stores, lists and items are carried over too. Which store, list or trip you have open stays device-local, and so do language, theme and accessibility settings.
+- **Clear errors, in both languages:** wrong login, unreachable storage (including a missing CORS rule), storage that refuses writes, a file from a different app, a file from a newer Aisled, and a file still holding data from the earlier encrypted setup each get their own plain-language message.
+- **Tests:** 21 new logic tests in `tests/sync.test.ts` cover the record mapping, order-independent rebuilds, diffing and removals, the sync engine with a fake store, and a real two-device merge through an in-memory destination. The suite now has 282 tests.
+
+#### Removed
+
+- **Encrypted backup:** the passphrase-protected `.aisled` zip backup (Settings → Encrypted backup) has been removed, together with its passphrase prompt and the app-side binary save helper. Sync files are **not encrypted** — anyone who can open the file in your storage can read the lists; the login itself stays on the device. The existing Backup file (JSON export/import), the text share sheet and **Save .txt** are unchanged.
+
+#### Changed
+
+- **Android app (1.02-alpha, versionCode 3):** rebuilt from the same web bundle; this is an alpha build.
+- Release downloads for this version: `aisled-1.02-alpha.apk`, `aisled-server-1.02-alpha.zip`, Docker `ghcr.io/jochenpillum/aisled:1.02-alpha` (also tagged `:latest`).
+
+#### Good to know
+
+- Cloud sync is a **first alpha**. Connecting to a real Nextcloud, WebDAV or S3 account and syncing between two real phones has not been exercised yet — only the merge logic and the storage library were tested automatically, in memory. Try it with a copy of your lists first.
+- Browser storage rules apply: a WebDAV/S3 server must allow requests from the page's origin (CORS). The app explains this when a connection fails.
+- Google Drive is not supported. There is no passphrase and no end-to-end encryption.
+- Still Android only, still debug-signed, and the native share sheet, the Save .txt picker and the hardware back button remain untested on a real device.
 
 ### [1.01] — 2026-12-21 — first public release
 
@@ -41,7 +69,35 @@ Copyright © 2026 JochenPillum. Aisled is licensed under the **European Union Pu
 
 Alle wichtigen Änderungen an Aisled stehen hier. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionsnummern
-folgen dem eigenen Schema der App (`1.01`, `1.02`, …).
+folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
+
+### [1.02-alpha] — 2026-12-21 — Cloud-Sync (Alpha)
+
+Eine frühe Alpha mit optionalem Cloud-Sync und einer wichtigen Entfernung: Das verschlüsselte Backup ist weg. Aisled funktioniert weiterhin vollständig auf dem Gerät, genau wie bisher.
+
+#### Hinzugefügt
+
+- **Cloud-Sync (optional):** Einstellungen → Cloud-Sync hält deine Läden, Stationen, Listen und Artikel über Geräte hinweg auf demselben Stand — über einen Speicher, den du schon hast: **Nextcloud / ownCloud oder ein beliebiger WebDAV-Server** oder ein **S3-kompatibler Bucket** (Amazon S3, Cloudflare R2, Backblaze B2, MinIO). Dazwischen liegt kein Aisled-Server; die App liest und schreibt eine Datei (`aisled.zip`) in deinem Speicher.
+- **Einrichten und verwalten:** WebDAV oder S3 wählen, Adresse und Zugang eintragen und auf „Verbinden“ tippen. Eine Status-Plakette zeigt den Zustand (Synchronisiert, Synchronisiert…, Aufmerksamkeit nötig…). **Jetzt abgleichen** stößt einen Abgleich sofort an; ist der Zugang abgelaufen, versucht **Neu verbinden** es mit den gespeicherten Daten erneut; **Verbindung trennen** (mit Rückfrage direkt im Dialog) beendet den Abgleich auf diesem Gerät und lässt deine lokalen Listen sowie die Datei in deinem Speicher unangetastet.
+- **So wird zusammengeführt:** Die Datei ist ein einfaches Zip aus kleinen Datensätzen (je einem pro Laden, Liste und Artikel). Beim Verbinden eines zweiten Geräts werden beide Seiten Feld für Feld zusammengeführt — ein abgehakter Artikel auf dem einen Handy löscht also keinen neu hinzugefügten Artikel auf dem anderen. Auch das Löschen von Läden, Listen und Artikeln wird übertragen. Welcher Laden, welche Liste oder welcher Einkauf gerade offen ist, bleibt gerätelokal, ebenso Sprache, Design und Bedienungshilfen.
+- **Klare Fehlermeldungen in beiden Sprachen:** falscher Zugang, nicht erreichbarer Speicher (auch bei fehlender CORS-Regel), Speicher, der Schreiben verweigert, eine Datei einer anderen App, eine Datei einer neueren Aisled-Version und eine Datei mit Daten aus dem früheren verschlüsselten Setup bekommen jeweils eine eigene verständliche Meldung.
+- **Tests:** 21 neue Logik-Tests in `tests/sync.test.ts` decken die Datensatz-Zuordnung, reihenfolge-unabhängiges Wiederherstellen, Abgleich und Löschungen, die Sync-Engine mit einem Fake-Speicher und eine echte Zusammenführung zweier Geräte über ein In-Memory-Ziel ab. Die Suite umfasst jetzt 282 Tests.
+
+#### Entfernt
+
+- **Verschlüsseltes Backup:** Das passwortgeschützte `.aisled`-Zip-Backup (Einstellungen → Verschlüsseltes Backup) wurde entfernt, zusammen mit der Passwortabfrage und dem nativen Helfer zum Speichern von Binärdateien. Sync-Dateien sind **nicht verschlüsselt** — wer die Datei in deinem Speicher öffnen kann, kann die Listen lesen; der Zugang selbst bleibt auf dem Gerät. Die bestehende Backup-Datei (JSON-Export/-Import), die Teilen-Ansicht und **.txt speichern** bleiben unverändert.
+
+#### Geändert
+
+- **Android-App (1.02-alpha, versionCode 3):** neu gebaut aus demselben Web-Bundle; dies ist ein Alpha-Build.
+- Release-Dateien dieser Version: `aisled-1.02-alpha.apk`, `aisled-server-1.02-alpha.zip`, Docker `ghcr.io/jochenpillum/aisled:1.02-alpha` (zusätzlich als `:latest`).
+
+#### Gut zu wissen
+
+- Cloud-Sync ist eine **erste Alpha**. Die Verbindung zu einem echten Nextcloud-, WebDAV- oder S3-Konto und der Abgleich zwischen zwei echten Handys wurden noch nicht ausprobiert — automatisch getestet wurden nur die Zusammenführungslogik und die Speicher-Bibliothek, im Arbeitsspeicher. Probiere es zuerst mit einer Kopie deiner Listen aus.
+- Es gelten die Regeln des Browsers: Ein WebDAV-/S3-Server muss Anfragen von der Herkunft der Seite erlauben (CORS). Die App erklärt das, wenn eine Verbindung fehlschlägt.
+- Google Drive wird nicht unterstützt. Es gibt kein Passwort und keine Ende-zu-Ende-Verschlüsselung.
+- Weiterhin nur Android, weiterhin mit Debug-Schlüssel signiert, und die native Teilen-Ansicht, der „.txt speichern“-Dialog und die Hardware-Zurück-Taste sind auf einem echten Gerät weiterhin ungetestet.
 
 ### [1.01] — 2026-12-21 — erster öffentlicher Release
 

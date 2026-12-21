@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Moon, Settings, Sun } from "lucide-react";
 import { ExportDialog, ImportDialog } from "./components/BackupDialogs";
 import { ConfirmDialog, Dialog, ItemEditDialog, Toast, type ToastData } from "./components/Dialogs";
 import { OrderDialog } from "./components/OrderDialog";
 import { Wordmark } from "./components/Logo";
 import { SettingsDialog } from "./components/SettingsDialog";
+import { SyncDialog, type ConnectRequest, type ConnectResult } from "./components/SyncDialog";
 import { ShareSheet } from "./components/ShareSheet";
 import { StepOne } from "./components/StepOne";
 import { StepThree, type StepThreePanel } from "./components/StepThree";
@@ -30,6 +31,7 @@ import {
   activeLayout,
   activeListOf,
   buildShareText,
+  clearFinishedList,
   createAppData,
   createLayout,
   detectLang,
@@ -82,6 +84,14 @@ import {
   serializePreferences,
   type Preferences,
 } from "./lib/settings";
+import {
+  SYNC_UNAVAILABLE_VIEW,
+  createSyncEngine,
+  dataFingerprint,
+  syncErrorCode,
+  type SyncEngine,
+  type SyncView,
+} from "./lib/sync";
 import {
   THEME_COLORS,
   THEME_KEY,
@@ -187,6 +197,11 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() => loadStoredTheme());
   const [prefs, setPrefs] = useState<Preferences>(() => loadStoredPreferences());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Cloud sync (selfstore): status shown as a pill, hydration and push.
+  const [syncView, setSyncView] = useState<SyncView>(SYNC_UNAVAILABLE_VIEW);
+  const [syncReady, setSyncReady] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const syncRef = useRef<SyncEngine | null>(null);
   // The unfinished note on the Items step. Kept here (and in localStorage) so
   // it survives switching steps and reloading until a list is created from it.
   const [itemsDraft, setItemsDraft] = useState<ItemsDraft>(() => loadStoredItemsDraft());
@@ -300,6 +315,63 @@ export default function App() {
     );
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  // Cloud sync: open the local working copy once, take its lists when it has
+  // any (they win over localStorage), then push every later change.
+  useEffect(() => {
+    let cancelled = false;
+    const engine = createSyncEngine({
+      onStoreChange: () => {
+        if (cancelled) return;
+        setData((previous) => {
+          const next = engine.load(previous);
+          return dataFingerprint(previous) === dataFingerprint(next) ? previous : next;
+        });
+      },
+      onView: (view) => {
+        if (!cancelled) setSyncView(view);
+      },
+    });
+    syncRef.current = engine;
+    engine
+      .init()
+      .then(() => {
+        if (cancelled) return;
+        setData((previous) => {
+          const stored = engine.load(previous);
+          if (!stored) return previous;
+          // Same rule as loading from localStorage: a finished shop is cleared.
+          const hydrated: AppData = {
+            ...stored,
+            layouts: stored.layouts.map((layout) => ({
+              ...layout,
+              lists: layout.lists.map((list) => ({ ...list, items: clearFinishedList(list.items) })),
+            })),
+          };
+          return dataFingerprint(previous) === dataFingerprint(hydrated) ? previous : hydrated;
+        });
+        setSyncView(engine.view());
+        setSyncReady(true);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        syncRef.current = null;
+        setSyncView(SYNC_UNAVAILABLE_VIEW);
+        setSyncReady(false);
+      });
+    return () => {
+      cancelled = true;
+      syncRef.current = null;
+      engine.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!syncReady) return;
+    void syncRef.current?.push(data).catch(() => {
+      // The edit stays saved on this device; selfstore reports sync trouble via its status.
+    });
+  }, [data, syncReady]);
 
   function showToast(message: string, undo?: () => void) {
     setToast({ id: Date.now() + Math.random(), message, undo });
@@ -935,6 +1007,43 @@ export default function App() {
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Cloud sync (Settings → Cloud sync)
+  // -------------------------------------------------------------------------
+
+  function handleOpenSync() {
+    setSettingsOpen(false);
+    setSyncOpen(true);
+  }
+
+  async function handleSyncConnect(request: ConnectRequest): Promise<ConnectResult> {
+    const engine = syncRef.current;
+    if (!engine) return { ok: false, code: "GENERIC" };
+    try {
+      const outcome =
+        request.provider === "webdav"
+          ? await engine.connectWebdav(request.config)
+          : await engine.connectS3(request.config);
+      return { ok: true, outcome };
+    } catch (error) {
+      return { ok: false, code: syncErrorCode(error) };
+    }
+  }
+
+  async function handleSyncNow(): Promise<void> {
+    await syncRef.current?.syncNow();
+  }
+
+  async function handleSyncReconnect(): Promise<boolean> {
+    const engine = syncRef.current;
+    if (!engine) return false;
+    return engine.reconnect();
+  }
+
+  async function handleSyncDisconnect(): Promise<void> {
+    await syncRef.current?.disconnect();
+  }
+
   function handleConfirmReset() {
     setResetOpen(false);
     setPendingDelete(null);
@@ -1364,7 +1473,20 @@ export default function App() {
           onImportText={handleSettingsImportText}
           onImportFileError={handleSettingsImportError}
           onReset={handleSettingsReset}
+          sync={syncView}
+          onOpenSync={handleOpenSync}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {syncOpen && (
+        <SyncDialog
+          view={syncView}
+          onConnect={handleSyncConnect}
+          onSyncNow={handleSyncNow}
+          onReconnect={handleSyncReconnect}
+          onDisconnect={handleSyncDisconnect}
+          onClose={() => setSyncOpen(false)}
         />
       )}
 

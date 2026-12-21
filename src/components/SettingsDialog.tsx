@@ -1,9 +1,10 @@
 import { useId, useRef, type ChangeEvent } from "react";
-import { FileDown, FileUp, RotateCcw } from "lucide-react";
+import { Cloud, FileDown, FileUp, RotateCcw } from "lucide-react";
 import { Dialog } from "./Dialogs";
 import type { Theme } from "../lib/theme";
 import type { Preferences } from "../lib/settings";
 import { useI18n } from "../lib/i18n";
+import { syncStatusText, type SyncView } from "../lib/sync";
 
 interface SettingsDialogProps {
   theme: Theme;
@@ -18,6 +19,10 @@ interface SettingsDialogProps {
   onImportFileError: (code: "tooLarge" | "unreadable") => void;
   /** Closes Settings and asks for confirmation before deleting anything. */
   onReset: () => void;
+  /** Cloud sync state, shown as a status pill. */
+  sync: SyncView;
+  /** Closes Settings and opens the Cloud sync dialog. */
+  onOpenSync: () => void;
   onClose: () => void;
 }
 
@@ -72,6 +77,8 @@ export function SettingsDialog({
   onImportText,
   onImportFileError,
   onReset,
+  sync,
+  onOpenSync,
   onClose,
 }: SettingsDialogProps) {
   const { tr } = useI18n();
@@ -94,6 +101,9 @@ export function SettingsDialog({
       onImportFileError("unreadable");
     }
   }
+
+  const statusInfo = syncStatusText(sync);
+  const statusSeverity = !sync.available ? "warn" : sync.connected ? sync.status.severity : "info";
 
   return (
     <Dialog
@@ -184,6 +194,36 @@ export function SettingsDialog({
             checked={prefs.moveChecked}
             onChange={(value) => onPrefChange("moveChecked", value)}
           />
+        </section>
+
+        <section className="settings__section" aria-labelledby="settings-sync">
+          <h3 id="settings-sync" className="settings__heading">
+            {tr("Cloud sync", "Cloud-Sync")}
+          </h3>
+          <div className="setting-row setting-row--stacked">
+            <div className="setting-row__text">
+              <span className="setting-row__label">
+                {tr("Sync across devices", "Auf mehreren Geräten abgleichen")}
+              </span>
+              <span className="setting-row__desc">
+                {tr(
+                  "Keep your stores, lists and items in step on all your devices through storage you choose, encrypted end to end. Optional — Aisled works fully without it.",
+                  "Halte deine Läden, Listen und Artikel über einen Speicher deiner Wahl auf allen Geräten auf demselben Stand, Ende-zu-Ende verschlüsselt. Optional – Aisled funktioniert auch vollständig ohne.",
+                )}
+              </span>
+            </div>
+            <div className="sync-row">
+              <span className={`sync-pill sync-pill--${statusSeverity}`}>
+                <Cloud size={15} aria-hidden="true" />
+                {tr(statusInfo.en, statusInfo.de)}
+              </span>
+              <button type="button" className="button button--soft button--wide" onClick={onOpenSync}>
+                {sync.connected
+                  ? tr("Manage cloud sync", "Cloud-Sync verwalten")
+                  : tr("Set up cloud sync", "Cloud-Sync einrichten")}
+              </button>
+            </div>
+          </div>
         </section>
 
         <section className="settings__section" aria-labelledby="settings-backup">

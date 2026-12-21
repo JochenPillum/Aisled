@@ -1,6 +1,6 @@
 {
   "name": "aisled",
-  "version": "1.0.1",
+  "version": "1.0.2-alpha.1",
   "private": true,
   "license": "EUPL-1.2",
   "type": "module",
@@ -22,7 +22,8 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "lucide-react": "^1.93.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "selfstore": "1.8.41"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

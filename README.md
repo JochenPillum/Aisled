@@ -12,6 +12,7 @@ Map your usual supermarket or drugstore once, write your items the way you'd say
 
 - Works fully in the browser — no account, no backend, no tracking; everything stays on your device.
 - Ships as a website that can be installed from the browser (web manifest and icons) **and** as a native Android app ([`mobile/`](mobile/README.md), fully offline).
+- Optional **cloud sync (alpha)**: keep several devices in step through your own WebDAV server (Nextcloud, ownCloud…) or S3-compatible bucket — off by default, no Aisled server in between, and **not encrypted**.
 - English and German, light / dark / OLED black themes, accessibility options, and backup files you own.
 
 > ### How this project is made
@@ -55,14 +56,32 @@ Open the gear in the top right:
 | Accessibility | **Larger view** (bigger text and controls), **Colorblind mode** (colour-blind-safe stop colours) |
 | Appearance | **Light**, **Dark** or **OLED black** theme |
 | List | **Picked-up items at the bottom** |
+| Cloud sync | Status pill and **Set up cloud sync** / **Manage cloud sync** — opens the Cloud sync dialog (WebDAV or S3-compatible storage, Sync now, Reconnect, Disconnect). Off by default; details under [Cloud sync](#cloud-sync-alpha). |
 | Backup file | **Export** and **Import** — choose whether to include settings, all layouts, only specific layouts, and custom colours. Importing layouts into existing data asks whether to add them or replace your data (replacing can be undone from the toast). |
 | Reset | Red **Reset everything** section with a warning that lists exactly what gets deleted (stores, stops, colours, lists, items, picked stores, saved order, unfinished note) and what stays (language, theme, accessibility settings). |
 
 The sun/moon button in the header flips between light and dark, and **EN | DE** switches language anywhere in the app. German and the light theme are the defaults on first launch, regardless of the device language or system theme. Built-in stop names are translated on display without rewriting your saved data; names you typed yourself are never translated.
 
+### Cloud sync (alpha)
+
+Cloud sync is optional and off until you set it up. Open **Settings → Set up cloud sync** and pick where the sync file should live:
+
+| Storage type | Fields | Works with |
+|---|---|---|
+| **WebDAV** | File address (URL, ending in a file name such as `…/aisled/aisled.zip`), username, app password | Nextcloud, ownCloud, any WebDAV server |
+| **S3** | Endpoint, region (`auto` for R2), bucket, file key, access key ID, secret access key | Amazon S3, Cloudflare R2, Backblaze B2, MinIO |
+
+- **One file, no server:** Aisled reads and writes a plain zip (`aisled.zip`) in your storage — there is no Aisled sync service. Enter the **same address and login on every device** to keep them in step.
+- **What is kept in step:** your stores with their stops and colours, their lists, and the items in them. Connecting a second device **merges** both sides field by field, and deleting a store, list or item carries over to the other devices. What stays on each device: the language, theme and accessibility settings, which store/list is open, the ticked stores for today's trip, and the unfinished Items note.
+- **When it syncs:** automatically after every change while connected, when the app returns to the foreground, and whenever you press **Sync now**.
+- **Good to know:** the sync file is **not encrypted** — anyone who can open it in your storage can read your lists. Your storage login is kept on the device and never written into the sync file. The storage server must allow browser requests from the page's origin (CORS: `GET`, `PUT`, `HEAD` and the `ETag` header for S3). Google Drive is not supported. See [Privacy and your data](#privacy-and-your-data).
+- **Alpha:** this is the first release with cloud sync. The merge logic and storage library are covered by automated tests, but a real connection to a real Nextcloud/WebDAV/S3 account and syncing between two phones have not been tried yet — test with a copy of your lists first.
+
 ## Privacy and your data
 
-Everything is stored locally — in your browser's `localStorage` on the web, and in the app's own WebView storage on Android. There is no account, server, analytics or network call. Export a backup file if you want to move data between devices or keep it safe before clearing browser data.
+Everything is stored locally — in your browser's `localStorage` on the web, and in the app's own WebView storage on Android. There is no account, no Aisled server, no analytics, and no network call unless you turn on cloud sync. Export a backup file if you want to move data between devices or keep it safe before clearing browser data.
+
+**If you turn on cloud sync**, the app sends your stores, stops, lists and items to the WebDAV or S3-compatible storage you configured, as a **plain, unencrypted zip file** (`aisled.zip`). It does not send your settings, trip selection, unfinished note or open list. The storage login is kept on the device (in the browser's IndexedDB next to the local cache) and is never written into the sync file. Disconnecting stops syncing on that device; the file stays in your storage until you delete it there. Nothing is sent anywhere else.
 
 | Key | Holds |
 |---|---|
@@ -82,7 +101,7 @@ Every version is published on the [latest release page](../../releases/latest); 
 
 | Release asset | What it is | How to use |
 |---|---|---|
-| `aisled-<version>.apk` | The Android app, debug-signed (package `app.aisled.mobile`, Android 8.0+) — [latest release](../../releases/latest) currently ships `aisled-1.01.apk` | Copy it to the phone, allow "install unknown apps", install. For testing and sideloading; not a Play Store upload (see [`mobile/README.md`](mobile/README.md) for release signing). |
+| `aisled-<version>.apk` | The Android app, debug-signed (package `app.aisled.mobile`, Android 8.0+) — [latest release](../../releases/latest) currently ships `aisled-1.02-alpha.apk` | Copy it to the phone, allow "install unknown apps", install. For testing and sideloading; not a Play Store upload (see [`mobile/README.md`](mobile/README.md) for release signing). |
 | `aisled-server-<version>.zip` | The built web app together with `server.mjs` — the ready-to-run folder from `bun run pack` | Unzip on any server with Node.js 24+ or Bun and run `PORT=8080 node server.mjs` |
 | Docker image `ghcr.io/jochenpillum/aisled:<version>` and `:latest` | The same server bundle as a container image on the GitHub Container Registry, listening on port 3000 | `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` |
 
@@ -92,7 +111,7 @@ The images live under this repository's GitHub account, `JochenPillum`. Registry
 
 The native Android app lives in its own Capacitor 9 project in [`mobile/`](mobile/README.md) (Android only — iOS is not supported). It wraps the same web bundle, works fully offline, and keeps data on the device.
 
-- **Version 1.01** — download `aisled-1.01.apk` from the [latest release](../../releases/latest), or use the debug build in `mobile/builds/aisled-debug.apk` (package `app.aisled.mobile`, Android 8.0+).
+- **Version 1.02-alpha** — download `aisled-1.02-alpha.apk` from the [latest release](../../releases/latest), or use the debug build in `mobile/builds/aisled-debug.apk` (package `app.aisled.mobile`, Android 8.0+).
 - Rebuild after web changes: `cd mobile && bun run apk`.
 - Play Store bundle: `bun run aab:release` after adding a private upload key — see [`mobile/README.md`](mobile/README.md) for signing, icons and version bumps.
 
@@ -113,7 +132,7 @@ Checks:
 ```sh
 bun run typecheck  # tsc -b
 bun run lint       # vp lint (type-aware, also checks tests/)
-bun run test       # 261 logic tests in tests/
+bun run test       # 282 logic tests in tests/
 ```
 
 ## Put it on the web
@@ -122,12 +141,12 @@ Aisled is a static site: no API, no database, no secrets.
 
 - **Any static host** — upload the contents of `dist/` (GitHub Pages, Cloudflare Pages, Netlify, nginx, a bucket…). Asset paths are relative (`./assets/…`), so it works at a domain root or in a subfolder like `https://example.com/aisled/` without rebuilding.
 - **GitHub Pages** — the repository includes `.github/workflows/pages.yml`, which builds and publishes `dist/` on every push to `main` (or by hand from the Actions tab). Enable it once under Settings → Pages → Build and deployment → Source: **GitHub Actions**; the site is then served at `https://jochenpillum.github.io/Aisled/` (relative asset paths, no routing to configure).
-- **Ready-to-run folder** — `bun run pack` writes `aisled-server/`: the built site plus `server.mjs`, a zero-dependency static server (Node.js 24+ or Bun). Copy the folder to a server and run `PORT=8080 node server.mjs` (or download `aisled-server-1.01.zip` from the [latest release](../../releases/latest)). It caches hashed assets long-term and `index.html` not at all.
-- **Docker** — a prebuilt image is published to the GitHub Container Registry with every release: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (or pin a version such as `:1.01`). Build it yourself with `docker build -t aisled .` — it builds with Bun and serves `dist/` with Node.js 24 on port 3000.
+- **Ready-to-run folder** — `bun run pack` writes `aisled-server/`: the built site plus `server.mjs`, a zero-dependency static server (Node.js 24+ or Bun). Copy the folder to a server and run `PORT=8080 node server.mjs` (or download `aisled-server-1.02-alpha.zip` from the [latest release](../../releases/latest)). It caches hashed assets long-term and `index.html` not at all.
+- **Docker** — a prebuilt image is published to the GitHub Container Registry with every release: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (or pin a version such as `:1.02-alpha`). Build it yourself with `docker build -t aisled .` — it builds with Bun and serves `dist/` with Node.js 24 on port 3000.
 
 **Installing the web version:** the site ships a web manifest (`public/manifest.webmanifest`) and icons, so Chrome, Edge and Safari offer to install it as an app in its own window. There is no service worker, so an installed web app still loads from the network on a cold start — for offline use, install the Android app.
 
-`server.mjs` reads `PORT` (default `3000`), `HOST` (default `0.0.0.0`) and `AISLED_DIST`. Put it behind nginx/Caddy or a process manager for HTTPS — HTTPS is recommended so sharing and clipboard features work on phones. If you set a strict CSP, the app needs `default-src 'self'`, `style-src 'self' 'unsafe-inline'` (item colours are inline styles), `img-src 'self' data:`, and `'unsafe-inline'` for scripts (the pre-paint theme script in `index.html`), or move that script into a bundled file.
+`server.mjs` reads `PORT` (default `3000`), `HOST` (default `0.0.0.0`) and `AISLED_DIST`. Put it behind nginx/Caddy or a process manager for HTTPS — HTTPS is recommended so sharing and clipboard features work on phones. If you set a strict CSP, the app needs `default-src 'self'`, `style-src 'self' 'unsafe-inline'` (item colours are inline styles), `img-src 'self' data:`, and `'unsafe-inline'` for scripts (the pre-paint theme script in `index.html`), or move that script into a bundled file. If you use cloud sync behind a strict CSP, also allow `connect-src` for the WebDAV/S3 host(s) you sync with.
 
 ## Project structure
 
@@ -140,7 +159,8 @@ src/
     StepTwo.tsx           note pad, live preview, target/store switcher, Create/Add list
     StepThree.tsx         stacked walking lists, progress, minimize finished lists, share bar
     OrderDialog.tsx       "in which order will you visit?" dialog
-    SettingsDialog.tsx    accessibility, theme, list, backup and reset sections
+    SettingsDialog.tsx    accessibility, theme, list, cloud sync, backup and reset sections
+    SyncDialog.tsx        cloud sync setup (WebDAV / S3) and manage view
     BackupDialogs.tsx     choose what to export / import
     ShareSheet.tsx        share sheet (share, copy, save .txt)
     Dialogs.tsx           bottom-sheet modal, item editor, confirm dialog, toast
@@ -150,13 +170,14 @@ src/
                           routing, share text, colour palette, drag helpers
     trip.ts               ticked stores, visiting order, order question
     backup.ts             backup format, selective export/import, merge/apply colours
+    sync.ts               cloud sync records, rebuild, diff, engine, status/error wording
     settings.ts           preferences (larger view, colourblind, picked-up at bottom)
     theme.ts              light / dark / oled theme
     share.ts              Web Share, Android SaveFile plugin, browser download
     itemsDraft.ts         unfinished Items note
     i18n.ts               English/German context
   styles/                 base.css (tokens, controls, modals) + app.css (layout, steps)
-tests/                    logic tests (vite-plus/test)
+tests/                    logic tests (vite-plus/test), incl. sync.test.ts (cloud sync)
 tools/pack-server.mjs     writes aisled-server/ (bun run pack)
 server.mjs                zero-dependency static server
 public/                   favicon, web manifest and app icons (PWA install)
@@ -170,7 +191,7 @@ aisled-server/            generated output of bun run pack (not committed)
 
 ## Tests
 
-`bun run test` runs 261 logic tests across seven files: item parsing and classification in English and German, route ordering, drag reordering, list handling, store types, multi-store trips and visit order, backup export/import (including selective backups and colours), sharing and file naming, language and theme defaults, and the unfinished Items note. UI flows are checked by hand in the browser and on an Android device.
+`bun run test` runs 282 logic tests across eight files: item parsing and classification in English and German, route ordering, drag reordering, list handling, store types, multi-store trips and visit order, backup export/import (including selective backups and colours), sharing and file naming, language and theme defaults, the unfinished Items note, and cloud sync (record mapping, merges, removals, the sync engine and a real two-device merge with the storage library, in memory). UI flows are checked by hand in the browser and on an Android device.
 
 ## Contributing
 
@@ -182,6 +203,11 @@ Issues and pull requests are welcome. This is an AI-written project directed by 
 - Keep the phone layout free of horizontal scrolling and add tests for logic changes in `tests/`.
 - Add user-visible changes to [`CHANGELOG.md`](CHANGELOG.md).
 - Run `bun run typecheck`, `bun run lint` and `bun run test` before opening a PR; CI runs the same checks plus `bun run build` and a smoke test of `server.mjs` on Node.js 24 (all workflow actions use the Node 24 runtime).
+
+## Credits
+
+- [selfstore](https://www.npmjs.com/package/selfstore) (MIT licence) — the local-first storage and sync library behind cloud sync.
+- [Lucide](https://lucide.dev) icons (ISC licence), [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [DM Sans](https://github.com/googlefonts/dm-fonts) (SIL Open Font License), bundled through `@fontsource-variable`.
 
 ## License
 

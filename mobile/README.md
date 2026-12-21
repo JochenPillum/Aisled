@@ -9,9 +9,9 @@ web app in the root folder is unchanged and does not know this folder exists.
 |---|---|
 | App name | **Aisled** |
 | App ID | `app.aisled.mobile` |
-| Version | `1.01` (versionCode 2) |
+| Version | `1.02-alpha` (versionCode 3) |
 | Android | minSdk 26 (Android 8.0), target/compile SDK 37 |
-| Network | none — the whole app, fonts and your saved list live on the device |
+| Network | only for optional cloud sync (off by default) to the WebDAV/S3 storage you configure — otherwise the whole app, fonts and your saved list live on the device |
 
 ```
 mobile/
@@ -20,7 +20,7 @@ mobile/
   assets/                 brand source images (icon, adaptive layers, splash light/dark)
   www/                    generated: copy of ../dist (the web bundle that gets packaged)
   android/                Android Studio / Gradle project
-  builds/                 build output: aisled-debug.apk (v1.01), aisled-release.apk, aisled-release.aab
+  builds/                 build output: aisled-debug.apk (v1.02-alpha), aisled-release.apk, aisled-release.aab
   tools/
     sync-mobile-web.mjs   copies ../dist → www (checks relative asset paths)
     make-assets.mjs       draws assets/*.png with sharp
@@ -46,12 +46,12 @@ copies it into `android/.../assets/public` and updates the native plugin lists.
 ### Ready-made APK
 
 GitHub release: the [latest release](../../../releases/latest) carries
-`aisled-1.01.apk` (same build as `builds/aisled-debug.apk`), named
+`aisled-1.02-alpha.apk` (same build as `builds/aisled-debug.apk`), named
 `aisled-<version>.apk` for each version.
 
 `builds/aisled-debug.apk` is a debug-signed, installable build of the current
-web app (version 1.01). GitHub release assets are named `aisled-<version>.apk`
-(for example `aisled-1.01.apk`). Copy it to a phone and open it (allow
+web app (version 1.02-alpha). GitHub release assets are named `aisled-<version>.apk`
+(for example `aisled-1.02-alpha.apk`). Copy it to a phone and open it (allow
 "install unknown apps"), or:
 
 ```sh
@@ -99,12 +99,13 @@ emulator with the ▶ button).
 3. Build. `bun run aab:release` produces the **AAB** the Play Store wants
    (`builds/aisled-release.aab`); `bun run apk:release` produces an APK for
    direct installs. Bump the version for every upload with
-   `-PaisledVersionCode=3 -PaisledVersionName=1.02` passed to
+   `-PaisledVersionCode=4 -PaisledVersionName=1.02` passed to
    `tools/android-build.sh`, or edit `versionCode`/`versionName` in
    `android/app/build.gradle`.
 4. Play Console → create app → upload the AAB to a testing track first, then
    production. Fill in the Data safety form: the app collects **no** data and
-   stores everything on the device.
+   stores everything on the device; the only network feature is optional cloud
+   sync to storage the user configures (unencrypted, off by default).
 
 Without `keystore.properties`, release builds are unsigned and the Play Store
 will reject them — debug APKs (`bun run apk`) are for testing only.
