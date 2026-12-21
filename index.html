@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#18463b" />
+    <meta
+      name="description"
+      content="Map your supermarket once. Aisled reorders every grocery list to match the way you walk, so you move forward instead of doubling back."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Light is the standard. Only a saved dark or OLED black choice turns the
+      // lights off — applied before first paint so a returning dark-mode user
+      // sees no flash.
+      try {
+        var theme = localStorage.getItem("aisled:theme");
+        if (theme === "dark" || theme === "oled") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (e) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Aisled — shop the way you walk</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

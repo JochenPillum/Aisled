@@ -1,0 +1,29 @@
+{
+  "name": "aisled-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "description": "Aisled for Android: a Capacitor shell around the built web app in ../dist",
+  "scripts": {
+    "sync:web": "node tools/sync-mobile-web.mjs",
+    "cap": "cap",
+    "sync": "bun run sync:android",
+    "sync:android": "bun run sync:web && cap sync android",
+    "assets": "node tools/make-assets.mjs && capacitor-assets generate --android",
+    "open:android": "cap open android",
+    "apk": "bun run sync:android && bash tools/android-build.sh :app:assembleDebug && node tools/copy-apk.mjs",
+    "apk:release": "bun run sync:android && bash tools/android-build.sh :app:assembleRelease && node tools/copy-apk.mjs",
+    "aab:release": "bun run sync:android && bash tools/android-build.sh :app:bundleRelease && node tools/copy-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  },
+  "packageManager": "bun@1.4.5"
+}
