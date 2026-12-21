@@ -32,7 +32,7 @@ The repository lives at `github.com/JochenPillum/Aisled`; registry names are low
 - **The APK is debug-signed** for sideloading and testing. It is not a Play Store build; see `mobile/README.md` for release signing.
 - **Android only.** iOS is not supported.
 - **Not verified on a real device:** the native share sheet, the system "save as" picker for `.txt` and backup files, and the hardware back button were reviewed in code and covered by logic tests only, not exercised on a phone. Everything else was checked by hand in a phone-sized browser view.
-- **Web app:** host `dist/` yourself (static hosting or GitHub Pages) or use the server bundle / Docker image above. The repository's GitHub Pages workflow publishes `dist/` on every version tag — enable it once under Settings → Pages → Source: GitHub Actions. The web version has no service worker, so an installed web app still loads from the network on a cold start.
+- **Web app:** host `dist/` yourself (static hosting or GitHub Pages) or use the server bundle / Docker image above. The repository's GitHub Pages workflow publishes `dist/` on every push to `main` — enable it once under Settings → Pages → Source: GitHub Actions. The web version has no service worker, so an installed web app still loads from the network on a cold start.
 - **Full history:** what changed in each version is listed in `CHANGELOG.md`.
 
 ### License and how this was made
@@ -71,7 +71,7 @@ Das Repository liegt unter `github.com/JochenPillum/Aisled`; Registry-Namen sind
 - **Die APK ist mit einem Debug-Schlüssel signiert** — zum Sideloaden und Testen. Sie ist kein Play-Store-Build; siehe `mobile/README.md` zum Signieren von Release-Builds.
 - **Nur Android.** iOS wird nicht unterstützt.
 - **Nicht auf einem echten Gerät geprüft:** die native Teilen-Ansicht, der System-Dialog „Speichern unter“ für `.txt`- und Backup-Dateien sowie die Hardware-Zurück-Taste wurden nur im Code geprüft und durch Logik-Tests abgedeckt, nicht auf einem Handy ausprobiert. Alles andere wurde von Hand in einer Handy-Ansicht im Browser durchgeklickt.
-- **Web-App:** `dist/` selbst hosten (statisches Hosting oder GitHub Pages) oder das Server-Paket / Docker-Image oben nutzen. Der GitHub-Pages-Workflow des Repositories veröffentlicht `dist/` bei jedem Versions-Tag — aktiviere ihn einmalig unter Settings → Pages → Source: GitHub Actions. Die Web-Version hat keinen Service Worker, eine installierte Web-App lädt beim Kaltstart also weiterhin aus dem Netz.
+- **Web-App:** `dist/` selbst hosten (statisches Hosting oder GitHub Pages) oder das Server-Paket / Docker-Image oben nutzen. Der GitHub-Pages-Workflow des Repositories veröffentlicht `dist/` bei jedem Push auf `main` — aktiviere ihn einmalig unter Settings → Pages → Source: GitHub Actions. Die Web-Version hat keinen Service Worker, eine installierte Web-App lädt beim Kaltstart also weiterhin aus dem Netz.
 - **Vollständiger Verlauf:** Was sich in welcher Version geändert hat, steht in `CHANGELOG.md`.
 
 ### Lizenz und Entstehung

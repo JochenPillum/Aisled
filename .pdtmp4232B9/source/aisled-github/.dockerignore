@@ -1,0 +1,14 @@
+node_modules
+dist
+.freecode
+.freecode-source-ready
+*.log
+.DS_Store
+.git
+.github
+# Android project and generated output are not part of the web image.
+mobile
+aisled-server
+aisled-github
+Dockerfile
+.dockerignore

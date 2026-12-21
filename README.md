@@ -121,7 +121,7 @@ bun run test       # 261 logic tests in tests/
 Aisled is a static site: no API, no database, no secrets.
 
 - **Any static host** — upload the contents of `dist/` (GitHub Pages, Cloudflare Pages, Netlify, nginx, a bucket…). Asset paths are relative (`./assets/…`), so it works at a domain root or in a subfolder like `https://example.com/aisled/` without rebuilding.
-- **GitHub Pages** — the repository includes `.github/workflows/pages.yml`, which builds and publishes `dist/` on every `v*` tag (or by hand from the Actions tab). Enable it once under Settings → Pages → Build and deployment → Source: **GitHub Actions**; the site is then served at `https://jochenpillum.github.io/Aisled/` (relative asset paths, no routing to configure).
+- **GitHub Pages** — the repository includes `.github/workflows/pages.yml`, which builds and publishes `dist/` on every push to `main` (or by hand from the Actions tab). Enable it once under Settings → Pages → Build and deployment → Source: **GitHub Actions**; the site is then served at `https://jochenpillum.github.io/Aisled/` (relative asset paths, no routing to configure).
 - **Ready-to-run folder** — `bun run pack` writes `aisled-server/`: the built site plus `server.mjs`, a zero-dependency static server (Node.js 24+ or Bun). Copy the folder to a server and run `PORT=8080 node server.mjs` (or download `aisled-server-1.01.zip` from the [latest release](../../releases/latest)). It caches hashed assets long-term and `index.html` not at all.
 - **Docker** — a prebuilt image is published to the GitHub Container Registry with every release: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (or pin a version such as `:1.01`). Build it yourself with `docker build -t aisled .` — it builds with Bun and serves `dist/` with Node.js 24 on port 3000.
 
@@ -163,7 +163,7 @@ public/                   favicon, web manifest and app icons (PWA install)
 .github/workflows/ci.yml          typecheck, lint, test, build on every push / PR
 .github/workflows/release.yml     creates the GitHub release for a v* tag and attaches the APK + server bundle
 .github/workflows/docker.yml      builds the container image and pushes it to ghcr.io for a v* tag
-.github/workflows/pages.yml       publishes dist/ to GitHub Pages for a v* tag
+.github/workflows/pages.yml       publishes dist/ to GitHub Pages on pushes to main
 mobile/                   Capacitor 9 Android project (own package.json, see its README)
 aisled-server/            generated output of bun run pack (not committed)
 ```

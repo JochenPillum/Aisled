@@ -1,0 +1,192 @@
+# Aisled
+
+<img src="mobile/assets/icon-only.png" alt="Aisled App-Symbol" width="120" align="right" />
+
+[English](README.md) · **Deutsch**
+
+**Einkaufen entlang deines Wegs.** Aisled ist eine Einkaufsliste fürs Handy, die sich automatisch an die Laufrichtung in deinem Laden anpasst — so gehst du vorwärts, statt doppelt zu laufen.
+
+Trag einmal die Stationen deines Supermarkts oder Drogeriemarkts ein, schreib deine Artikel so auf, wie du sie aussprechen würdest („500 g Quark“, „2 Bratwurst“, „gehackte Tomaten“), und du bekommst eine flache Einkaufsliste in Gehrichtung, farblich nach Station sortiert.
+
+**Download:** In den [neuesten Release](../../releases/latest) liegen die Android-APK, ein sofort startbares Server-Paket und das Docker-Image — siehe [Releases](#releases).
+
+- Läuft komplett im Browser — kein Konto, kein Server, kein Tracking; alles bleibt auf deinem Gerät.
+- Gibt es als Website, die sich aus dem Browser installieren lässt (Web-Manifest und Symbole), **und** als native Android-App ([`mobile/`](mobile/README.md), komplett offline).
+- Deutsch und Englisch, helles / dunkles / OLED-schwarzes Design, Barrierefreiheit und Backup-Dateien, die dir gehören.
+
+> ### Wie dieses Projekt entsteht
+>
+> **Aisled wird vollständig von KI geschrieben, gelenkt von [JochenPillum](https://github.com/JochenPillum).** Jede Zeile Code, Tests, Styles und Dokumentation in diesem Repository stammt von einem KI-Coding-Agenten. JochenPillum hat die Anforderungen gestellt, die Produktentscheidungen getroffen, die App getestet und die Ergebnisse geprüft — die Richtung und die Verantwortung liegen beim Menschen, das Tippen nicht. Nichts hier wurde von Hand geschrieben; lies den Code bitte mit diesem Wissen und behandle Issues und Pull Requests entsprechend.
+
+## Was die App kann
+
+### 1 · Dein Laden — die Läden für den heutigen Einkauf auswählen
+
+- Beim ersten Start wählst du eine Ladenart: **Supermarkt** (17 Stationen, Obst & Gemüse → Tierbedarf) oder **Drogeriemarkt** (21 Stationen, Make-up → Reisebedarf). Der Layout-Editor öffnet sich einmal, damit du den Laden benennen und die Stationen anordnen kannst.
+- Schritt 1 ist eine Checkliste aller deiner Läden. Hake jeden Laden ab, den du heute besuchst — einen oder mehrere. Jeder Laden lässt sich wieder abhaken, auch der letzte abgehakte; solange **nichts abgehakt ist, bleiben „Nächster Schritt“, „Artikel“ und „Liste“ gesperrt**.
+- **+ Laden hinzufügen** legt ein weiteres Layout für einen Supermarkt oder Drogeriemarkt an; der Stift in jeder Zeile öffnet den Editor.
+- Im **Editor** ordnest du Stationen per Ziehen am Griff neu an (Touch und Maus), benennst sie um, änderst ihre Kategorie, fügst Stationen hinzu oder entfernst sie und legst für jede Station eine Farbe fest — aus einer Palette mit 16 Farben, einem freien Farbwähler oder der Standardfarbe. Optionale Stationen, die diese Ladenart anbietet, aber noch nicht nutzt (z. B. Spielwaren, Multimedia, Aktionsware), erscheinen als Chips zum Antippen.
+- **Listen gehören zu einem Einkauf.** Jeder abgehakte Laden hat seine eigene Liste, und ein Laden kann neben seiner Hauptliste weitere Listen halten (`Liste 2`, `Liste 3`, …). Mehrere Listen gibt es, weil ein Einkauf mehrere Läden umfassen kann — sie sind kein Planer für spätere Einkäufe und nicht zum Aufheben von Listen für später gedacht.
+
+### 2 · Artikel — einfach aufschreiben
+
+- Tippe oder füge Artikel zeilenweise ein, wie in einer Notiz: Aufzählungszeichen, Nummerierung und Semikolons sind erlaubt, und Mengen mit deutschen oder englischen Einheiten bleiben zusammen — zum Beispiel `500 g`, `2 Dosen`, `1 Bund`, `1 Packung`, `2 Stück`, `2 cans`, `1 bunch` oder `2 packs`.
+- Eine Live-Vorschau zeigt, wie jede Zeile gelesen wird und bei welcher Station sie landet. Unbekannte Artikel werden mit einer Stationsauswahl markiert, und die Liste wartet, bis jeder Artikel einen Platz hat. Gibt es eine Kategorie in deinem Layout mehrfach, wählst du die passende Station aus.
+- Ein Zielfeld zeigt, zu welchem Laden und welcher Liste du gerade hinzufügst; sind mehrere Läden abgehakt, kannst du dort direkt zwischen ihnen wechseln.
+- **Liste erstellen** füllt die angezeigte Liste (mit Rückfrage, bevor nicht abgehakte Artikel ersetzt werden). **Liste hinzufügen** macht aus dem Getippten eine neue zusätzliche Liste und lässt das Notizfeld für die nächste offen.
+- Deine unfertige Notiz bleibt erhalten, wenn du den Schritt verlässt oder neu lädst; gelöscht wird sie erst, wenn eine Liste daraus erstellt wird oder du auf „Text leeren“ tippst.
+- Die Zuordnung funktioniert regelbasiert, mit deutschen und englischen Stichwörtern und Ausnahmen für Wortkombinationen (so landet `pasta sauce` bei Vorrat, `Käsekuchen` bei Backwaren, `Kokosmilch` bei Vorrat und so weiter).
+
+### 3 · Liste — ablaufen und abhaken
+
+- Eine flache Liste in Laufrichtung, farblich nach Station sortiert, mit der Menge vor dem Artikelnamen und der Station darunter.
+- Sind mehrere Läden abgehakt, fragt der erste Besuch von Schritt 3 **in welcher Reihenfolge du sie besuchst** (tippe die Läden nacheinander an, dann „Reihenfolge speichern“ — oder behalte die aktuelle Reihenfolge). Die Listen werden dann in dieser Reihenfolge untereinander gestapelt, mit den Nummern 1, 2, 3…
+- Jede Liste zeigt ihren eigenen Fortschritt („3 von 7 Artikeln“). Hake Artikel beim Einkaufen ab; **eine fertige Liste klappt zu einer einzelnen Zeile „Fertig“ zusammen** und öffnet sich per Tipp wieder. Hakst du einen Artikel wieder ab, wird die Liste für das nächste Mal wieder normal.
+- Artikel bearbeiten oder entfernen, **Weitere Artikel hinzufügen**, **Liste leeren** (rückgängig machbar) oder nur die abgehakten Artikel entfernen. Eine komplett abgehakte Liste wird beim nächsten Öffnen der App geleert.
+- **Liste teilen** öffnet die Teilen-Ansicht: an eine Chat-App senden (System-Teilen), den nummerierten Text kopieren oder als `.txt`-Datei speichern. Sind mehr als eine Liste gefüllt, kannst du per Häkchen auswählen, welche Listen zusammen geteilt werden.
+- Layout-Änderungen laufen über Schritt 1 (die Schrittleiste oben erreicht jeden Schritt).
+
+### Einstellungen
+
+Öffne das Zahnrad oben rechts:
+
+| Bereich | Inhalt |
+|---|---|
+| Barrierefreiheit | **Größere Ansicht** (größere Schrift und Bedienelemente), **Farbenblind-Modus** (farbenblindsichere Stationsfarben) |
+| Darstellung | Design **Hell**, **Dunkel** oder **OLED-Schwarz** |
+| Liste | **Abgehakte Artikel nach unten** |
+| Backupdatei | **Exportieren** und **Importieren** — du wählst, ob Einstellungen, alle Layouts, nur bestimmte Layouts und eigene Farben enthalten sein sollen. Beim Import von Layouts in vorhandene Daten fragt Aisled, ob sie hinzugefügt oder deine Daten ersetzt werden sollen (das Ersetzen lässt sich über die Meldung rückgängig machen). |
+| Zurücksetzen | Roter Bereich **Alles zurücksetzen** mit einer Warnung, die genau auflistet, was gelöscht wird (Läden, Stationen, Farben, Listen, Artikel, abgehakte Läden, gespeicherte Reihenfolge, unfertige Notiz) und was bleibt (Sprache, Design, Barrierefreiheit). |
+
+Die Sonne-/Mond-Schaltfläche oben wechselt zwischen hell und dunkel, und **EN | DE** stellt die Sprache überall in der App um. Deutsch und das helle Design sind beim ersten Start voreingestellt, unabhängig von Gerätesprache oder Systemdesign. Eingebaute Stationsnamen werden nur bei der Anzeige übersetzt, ohne deine gespeicherten Daten zu verändern; selbst getippte Namen werden nie übersetzt.
+
+## Datenschutz und deine Daten
+
+Alles wird lokal gespeichert — im `localStorage` deines Browsers im Web und im eigenen WebView-Speicher der App auf Android. Es gibt kein Konto, keinen Server, keine Analyse und keine Netzwerkaufrufe. Exportiere eine Backup-Datei, wenn du Daten zwischen Geräten umziehen oder vor dem Löschen der Browserdaten sichern möchtest.
+
+| Schlüssel | Inhalt |
+|---|---|
+| `aisled:v1` | Läden mit Stationen, Listen und Artikeln sowie der aktive Laden und die aktive Liste |
+| `aisled:trip` | Welche Läden für diesen Einkauf abgehakt sind und ihre Reihenfolge |
+| `aisled:step` | Letzter Schritt (Schritt 3 öffnet direkt, wenn ein Laden abgehakt ist) |
+| `aisled:lang` | Sprache der Oberfläche (`en` / `de`) |
+| `aisled:theme` | `light`, `dark` oder `oled` |
+| `aisled:items-draft` | Die unfertige Notiz aus dem Artikel-Schritt und gewählte Stationen |
+| `aisled:settings` | Größere Ansicht, Farbenblind-Modus, abgehakte Artikel nach unten |
+
+Ältere Stände (ein Laden oder eine Liste pro Laden) werden beim Laden automatisch umgewandelt.
+
+## Releases
+
+Jede Version erscheint auf der Seite des [neuesten Releases](../../releases/latest); alle Releases stehen unter [Releases](../../releases). Quellcode-Archive (`.zip` / `.tar.gz`) hängen automatisch an. Was sich in welcher Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
+| Release-Datei | Was es ist | Verwendung |
+|---|---|---|
+| `aisled-<version>.apk` | Die Android-App, mit Debug-Schlüssel signiert (Paket `app.aisled.mobile`, Android 8.0+) — der [neueste Release](../../releases/latest) enthält derzeit `aisled-1.01.apk` | Aufs Handy kopieren, „Unbekannte Apps installieren“ erlauben, installieren. Zum Testen und Sideloaden; kein Upload für den Play Store (siehe [`mobile/README.md`](mobile/README.md) zum Signieren von Release-Builds). |
+| `aisled-server-<version>.zip` | Die gebaute Web-App zusammen mit `server.mjs` — der sofort startbare Ordner aus `bun run pack` | Auf einem beliebigen Server mit Node.js 24+ oder Bun entpacken und `PORT=8080 node server.mjs` starten |
+| Docker-Image `ghcr.io/jochenpillum/aisled:<version>` und `:latest` | Dasselbe Server-Paket als Container-Image in der GitHub Container Registry, lauscht auf Port 3000 | `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` |
+
+Die Images liegen unter dem GitHub-Konto dieses Repositories, `JochenPillum`. Registry-Namen sind immer klein geschrieben, das Image heißt also `ghcr.io/jochenpillum/aisled`.
+
+## Android-App
+
+Die native Android-App liegt in einem eigenen Capacitor-9-Projekt in [`mobile/`](mobile/README.md) (nur Android — iOS wird nicht unterstützt). Sie verpackt dasselbe Web-Bundle, funktioniert komplett offline und speichert die Daten auf dem Gerät.
+
+- **Version 1.01** — lade `aisled-1.01.apk` aus dem [neuesten Release](../../releases/latest) oder nutze den Debug-Build in `mobile/builds/aisled-debug.apk` (Paket `app.aisled.mobile`, Android 8.0+).
+- Nach Änderungen an der Web-App neu bauen: `cd mobile && bun run apk`.
+- Play-Store-Paket: `bun run aab:release` nach dem Anlegen eines privaten Upload-Schlüssels — siehe [`mobile/README.md`](mobile/README.md) für Signierung, Symbole und Versionssprünge.
+
+## Lokal starten
+
+Benötigt [Bun](https://bun.sh) 1.4.5 (in `packageManager` festgelegt) und für den Produktionsserver Node.js 24+ (das Docker-Image nutzt `node:24-alpine`). Node.js brauchst du nur, um den kleinen Server ohne Bun zu starten.
+
+```sh
+bun install --frozen-lockfile
+bun run dev        # lokaler Entwicklungsserver
+bun run build      # Typprüfung + Produktions-Bundle in dist/
+bun run start      # dist/ mit server.mjs ausliefern
+bun run pack       # bauen + sofort startbaren Ordner aisled-server/ schreiben
+```
+
+Prüfungen:
+
+```sh
+bun run typecheck  # tsc -b
+bun run lint       # vp lint (typgeprüft, prüft auch tests/)
+bun run test       # 261 Logik-Tests in tests/
+```
+
+## Ins Web bringen
+
+Aisled ist eine statische Website: keine API, keine Datenbank, keine Geheimnisse.
+
+- **Beliebiger Static-Host** — lade den Inhalt von `dist/` hoch (GitHub Pages, Cloudflare Pages, Netlify, nginx, ein Bucket…). Die Asset-Pfade sind relativ (`./assets/…`), deshalb funktioniert es ohne Neubau sowohl unter einer Domain-Wurzel als auch in einem Unterordner wie `https://example.com/aisled/`.
+- **GitHub Pages** — das Repository enthält `.github/workflows/pages.yml`, das `dist/` bei jedem Push auf `main` (oder von Hand im Actions-Tab) baut und veröffentlicht. Aktiviere es einmalig unter Settings → Pages → Build and deployment → Source: **GitHub Actions**; die Seite liegt dann unter `https://jochenpillum.github.io/Aisled/` (relative Asset-Pfade, kein Routing einzurichten).
+- **Sofort startbarer Ordner** — `bun run pack` schreibt `aisled-server/`: die gebaute Website plus `server.mjs`, einen abhängigkeitsfreien statischen Server (Node.js 24+ oder Bun). Kopiere den Ordner auf einen Server und starte `PORT=8080 node server.mjs` (oder lade `aisled-server-1.01.zip` aus dem [neuesten Release](../../releases/latest)). Er cached gehashte Dateien lange und `index.html` gar nicht.
+- **Docker** — mit jedem Release erscheint ein fertiges Image in der GitHub Container Registry: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (oder eine Version festlegen, z. B. `:1.01`). Selbst bauen mit `docker build -t aisled .` — baut mit Bun und liefert `dist/` mit Node.js 24 auf Port 3000 aus.
+
+**Web-Version installieren:** Die Seite bringt ein Web-Manifest (`public/manifest.webmanifest`) und Symbole mit, deshalb bieten Chrome, Edge und Safari an, sie als App in einem eigenen Fenster zu installieren. Es gibt keinen Service Worker — eine installierte Web-App lädt beim Kaltstart also weiterhin aus dem Netz; für Offline-Nutzung nimm die Android-App.
+
+`server.mjs` liest `PORT` (Standard `3000`), `HOST` (Standard `0.0.0.0`) und `AISLED_DIST`. Setze nginx/Caddy oder einen Prozessmanager davor für HTTPS — HTTPS wird empfohlen, damit Teilen und Zwischenablage auf Handys funktionieren. Mit einer strengen CSP braucht die App `default-src 'self'`, `style-src 'self' 'unsafe-inline'` (Artikel- und Stationsfarben sind Inline-Styles), `img-src 'self' data:` und `'unsafe-inline'` für Skripte (das Design-Skript in `index.html`, das vor dem ersten Aufbau läuft) — oder verschiebe dieses Skript in eine gebündelte Datei.
+
+## Projektstruktur
+
+```
+src/
+  App.tsx                 Ablaufzustand, localStorage, Einkaufsauswahl, Handler, Dialoge
+  components/
+    StepOne.tsx           erster Start, Laden-Checkliste, Editor-Ansicht
+    LayoutEditor.tsx      Stationen per Ziehen umsortieren, umbenennen, Farbpalette, optionale Stationen
+    StepTwo.tsx           Notizfeld, Live-Vorschau, Ziel-/Ladenwechsel, Liste erstellen/hinzufügen
+    StepThree.tsx         gestapelte Gehlisten, Fortschritt, fertige Listen minimieren, Teilen-Leiste
+    OrderDialog.tsx       Dialog „In welcher Reihenfolge besuchst du die Läden?“
+    SettingsDialog.tsx    Barrierefreiheit, Design, Liste, Backup und Zurücksetzen
+    BackupDialogs.tsx     Auswahl, was exportiert / importiert wird
+    ShareSheet.tsx        Teilen-Ansicht (teilen, kopieren, .txt speichern)
+    Dialogs.tsx           Bottom-Sheet-Dialog, Artikel-Editor, Bestätigung, Meldung
+    Logo.tsx              Wortbildmarke
+  lib/
+    groceries.ts          Stationen, Ladenarten, Layouts/Listen, Einlesen, Zuordnung,
+                          Laufrichtung, Teilen-Text, Farbpalette, Zieh-Helfer
+    trip.ts               abgehakte Läden, Reihenfolge, Reihenfolge-Frage
+    backup.ts             Backup-Format, selektiver Export/Import, Zusammenführen/Farben
+    settings.ts           Einstellungen (größere Ansicht, Farbenblind-Modus, abgehakte nach unten)
+    theme.ts              Design hell / dunkel / oled
+    share.ts              Web Share, Android-Plugin SaveFile, Browser-Download
+    itemsDraft.ts         unfertige Artikel-Notiz
+    i18n.ts               Kontext für Englisch/Deutsch
+  styles/                 base.css (Tokens, Bedienelemente, Dialoge) + app.css (Layout, Schritte)
+tests/                    Logik-Tests (vite-plus/test)
+tools/pack-server.mjs     schreibt aisled-server/ (bun run pack)
+server.mjs                abhängigkeitsfreier statischer Server
+public/                   Favicon, Web-Manifest und App-Symbole (PWA-Installation)
+.github/workflows/ci.yml          Typprüfung, Lint, Tests, Build bei jedem Push / PR
+.github/workflows/release.yml     erstellt das GitHub-Release für einen v*-Tag und hängt APK + Server-Paket an
+.github/workflows/docker.yml      baut das Container-Image und pusht es zu ghcr.io für einen v*-Tag
+.github/workflows/pages.yml       veröffentlicht dist/ bei Pushes auf main auf GitHub Pages
+mobile/                   Capacitor-9-Android-Projekt (eigene package.json, siehe eigene README)
+aisled-server/            erzeugt von bun run pack (nicht eingecheckt)
+```
+
+## Tests
+
+`bun run test` führt 261 Logik-Tests in sieben Dateien aus: Einlesen und Zuordnen von Artikeln auf Deutsch und Englisch, Sortierung nach Laufrichtung, Ziehen und Umsortieren, Listenverwaltung, Ladenarten, Einkäufe mit mehreren Läden und Reihenfolge, Backup-Export/Import (inklusive selektiver Backups und Farben), Teilen und Dateinamen, Standardsprache und -design sowie die unfertige Artikel-Notiz. Die Oberfläche wird von Hand im Browser und auf einem Android-Gerät geprüft.
+
+## Mitwirken
+
+Issues und Pull Requests sind willkommen. Dies ist ein von KI geschriebenes Projekt unter der Leitung von JochenPillum (siehe [Wie dieses Projekt entsteht](#wie-dieses-projekt-entsteht)); KI-gestützte und KI-geschriebene Beiträge sind in Ordnung, solange sie getestet und vom Autor geprüft wurden. Ein paar Grundregeln, die die App konsistent halten:
+
+- Jeder Oberflächentext läuft durch `tr(english, german)` — keine fest eingebauten Zeichenketten.
+- Jede Änderung sollte in der Web-App **und** in der Android-App landen (`cd mobile && bun run apk` aktualisiert `mobile/builds/aisled-debug.apk`).
+- Nutze die CSS-Custom-Properties in `src/styles/base.css` (jede hat einen Dunkel- und OLED-Wert); keine Farben fest eintragen.
+- Halte das Handy-Layout frei von horizontalem Scrollen und ergänze Tests für Logikänderungen in `tests/`.
+- Nimm sichtbare Änderungen in [`CHANGELOG.md`](CHANGELOG.md) auf.
+- Führe vor einem PR `bun run typecheck`, `bun run lint` und `bun run test` aus; die CI macht dasselbe plus `bun run build` und einen Smoke-Test von `server.mjs` auf Node.js 24 (alle Actions im Workflow laufen auf der Node-24-Laufzeit).
+
+## Lizenz
+
+Copyright © 2026 JochenPillum.
+
+Aisled ist freie und quelloffene Software, lizenziert unter der **European Union Public Licence v1.2 (EUPL-1.2)** — den vollständigen Text findest du in [LICENSE](LICENSE).
+
+Kurz gesagt: Du darfst Aisled nutzen, teilen, verändern und weitergeben (auch kommerziell), solange abgeleitete Werke unter der EUPL oder einer der anderen im Anhang der Lizenz genannten kompatiblen Copyleft-Lizenzen verbreitet werden und Urheber- und Lizenzhinweise erhalten bleiben. Die Software wird ohne Gewährleistung bereitgestellt. Die EUPL ist in allen Amtssprachen der EU auf [eupl.eu](https://eupl.eu) verfügbar.

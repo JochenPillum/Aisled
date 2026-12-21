@@ -1,16 +1,21 @@
 name: GitHub Pages
 
-# Publishes the built web app (dist/) to GitHub Pages whenever a version tag
-# (for example v1.01) is pushed, or when started by hand from the Actions tab.
+# Publishes the built web app (dist/) to GitHub Pages on every push to main,
+# or when started by hand from the Actions tab.
 # One-time setup in the repository: Settings -> Pages -> Build and deployment
 # -> Source: GitHub Actions. The site is served at
-#   https://jochenpillum.github.io/Aisled/
+#   https://JochenPillum.github.io/Aisled/
 # and the relative asset paths ("base: './'") make it work in that subfolder
 # without any change.
+#
+# Note: this workflow deliberately does NOT run on tags. The github-pages
+# environment only allows deployments from the default branch by default, so
+# a tag-triggered job fails with "not allowed to deploy to github-pages due to
+# environment protection rules".
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
