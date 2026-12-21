@@ -27,10 +27,10 @@ android {
     defaultConfig {
         applicationId "app.aisled.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
-        // Bump versionCode for every Play Store upload; -PaisledVersionCode=2
-        // and -PaisledVersionName=1.1 override them without editing this file.
-        versionCode ((project.findProperty("aisledVersionCode") ?: 1) as int)
-        versionName (project.findProperty("aisledVersionName") ?: "1.0").toString()
+        // Bump versionCode for every store upload; -PaisledVersionCode=3
+        // and -PaisledVersionName=1.02 override them without editing this file.
+        versionCode ((project.findProperty("aisledVersionCode") ?: 2) as int)
+        versionName (project.findProperty("aisledVersionName") ?: "1.01").toString()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

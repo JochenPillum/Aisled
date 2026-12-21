@@ -1,0 +1,62 @@
+name: Docker image
+
+# Builds the Dockerfile and pushes the image to the GitHub Container Registry:
+#   ghcr.io/jochenpillum/aisled:<version>   (for a v1.01 tag: 1.01)
+#   ghcr.io/jochenpillum/aisled:latest
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional extra tag, e.g. 1.01 (a tag push uses the tag name without the leading v)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Work out the image name and tags
+        run: |
+          # ghcr.io only accepts lowercase repository names.
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aisled"
+          VERSION=""
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [ -n "${{ github.event.inputs.version }}" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          fi
+          {
+            echo "IMAGE=${IMAGE}"
+            echo "TAGS<<EOF"
+            echo "${IMAGE}:latest"
+            if [ -n "$VERSION" ]; then echo "${IMAGE}:${VERSION}"; fi
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+          echo "Publishing ${IMAGE} (version: ${VERSION:-none, latest only})"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.TAGS }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Aisled — shop the way you walk. Static grocery-list app served by server.mjs.
+            org.opencontainers.image.licenses=EUPL-1.2

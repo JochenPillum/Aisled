@@ -1,4 +1,4 @@
-// Aisled production server — zero dependencies, runs on Node 18+ or Bun.
+// Aisled production server — zero dependencies, runs on Node.js 24+ or Bun.
 //
 //   bun run build        # creates dist/
 //   node server.mjs      # or: bun server.mjs

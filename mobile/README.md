@@ -9,7 +9,7 @@ web app in the root folder is unchanged and does not know this folder exists.
 |---|---|
 | App name | **Aisled** |
 | App ID | `app.aisled.mobile` |
-| Version | `1.0` (versionCode 1) |
+| Version | `1.01` (versionCode 2) |
 | Android | minSdk 26 (Android 8.0), target/compile SDK 37 |
 | Network | none — the whole app, fonts and your saved list live on the device |
 
@@ -20,7 +20,7 @@ mobile/
   assets/                 brand source images (icon, adaptive layers, splash light/dark)
   www/                    generated: copy of ../dist (the web bundle that gets packaged)
   android/                Android Studio / Gradle project
-  builds/                 build output: aisled-debug.apk, aisled-release.apk, aisled-release.aab
+  builds/                 build output: aisled-debug.apk (v1.01), aisled-release.apk, aisled-release.aab
   tools/
     sync-mobile-web.mjs   copies ../dist → www (checks relative asset paths)
     make-assets.mjs       draws assets/*.png with sharp
@@ -45,8 +45,14 @@ copies it into `android/.../assets/public` and updates the native plugin lists.
 
 ### Ready-made APK
 
+GitHub release: the [latest release](../../../releases/latest) carries
+`aisled-1.01.apk` (same build as `builds/aisled-debug.apk`), named
+`aisled-<version>.apk` for each version.
+
 `builds/aisled-debug.apk` is a debug-signed, installable build of the current
-web app. Copy it to a phone and open it (allow "install unknown apps"), or:
+web app (version 1.01). GitHub release assets are named `aisled-<version>.apk`
+(for example `aisled-1.01.apk`). Copy it to a phone and open it (allow
+"install unknown apps"), or:
 
 ```sh
 adb install -r mobile/builds/aisled-debug.apk
@@ -93,7 +99,7 @@ emulator with the ▶ button).
 3. Build. `bun run aab:release` produces the **AAB** the Play Store wants
    (`builds/aisled-release.aab`); `bun run apk:release` produces an APK for
    direct installs. Bump the version for every upload with
-   `-PaisledVersionCode=2 -PaisledVersionName=1.1` passed to
+   `-PaisledVersionCode=3 -PaisledVersionName=1.02` passed to
    `tools/android-build.sh`, or edit `versionCode`/`versionName` in
    `android/app/build.gradle`.
 4. Play Console → create app → upload the AAB to a testing track first, then

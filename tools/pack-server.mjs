@@ -4,7 +4,7 @@
 //
 // The folder holds the built site (index.html, assets/, favicon.svg) and
 // server.mjs. No source, tests, tooling or node_modules — copy the folder to a
-// server and run "node server.mjs" (Node 18+) or "bun server.mjs".
+// server and run "node server.mjs" (Node.js 24+) or "bun server.mjs".
 
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -36,7 +36,7 @@ writeFileSync(
 This folder is everything needed to serve Aisled. Nothing to install, nothing
 to build.
 
-Run it (Node 18+ or Bun):
+Run it (Node.js 24+ or Bun):
 
     node server.mjs
     # or

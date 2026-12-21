@@ -1,0 +1,59 @@
+name: GitHub Pages
+
+# Publishes the built web app (dist/) to GitHub Pages whenever a version tag
+# (for example v1.01) is pushed, or when started by hand from the Actions tab.
+# One-time setup in the repository: Settings -> Pages -> Build and deployment
+# -> Source: GitHub Actions. The site is served at
+#   https://jochenpillum.github.io/Aisled/
+# and the relative asset paths ("base: './'") make it work in that subfolder
+# without any change.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deployment finish; queue at most one more.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Test
+        run: bun run test
+
+      - name: Build the web app
+        run: bun run build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
