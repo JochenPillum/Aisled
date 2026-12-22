@@ -1,0 +1,100 @@
+name: CI
+
+# Every action in this workflow runs on Node 24 (actions/checkout v7 and
+# actions/setup-node v7 use the node24 runtime; setup-bun 2.2.0 as well).
+# GitHub runners switch actions from Node 20 to Node 24 by default on
+# 16 June 2026 and remove Node 20 on 23 September 2026:
+# https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Dependency audit (bun audit against the committed lockfiles).
+  #
+  # This job never installs packages, so it is fast and does not touch the
+  # build in `check`. It is separate from local development as well: `dev`,
+  # `build` and `test` never run an audit.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - name: Audit web app dependencies (bun.lock)
+        # Fails on any known advisory in the app's dependency tree.
+        run: bun run audit
+
+      - name: Audit Android project tooling (mobile/bun.lock)
+        # These packages only run on the build machine (Capacitor CLI, icon
+        # generator), never inside the app. High and critical advisories fail
+        # the build; low and moderate ones are tracked through Dependabot
+        # alerts instead of blocking every pull request.
+        working-directory: mobile
+        run: bun audit --audit-level=high
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check that all project files are in the repo
+        run: |
+          missing=0
+          for f in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json index.html server.mjs package.json bun.lock .gitignore src/App.tsx public/favicon.svg; do
+            if [ ! -e "$f" ]; then
+              echo "::error file=$f::Missing $f — upload the full contents of aisled-github/ to the repository root."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Check for stray upload folders
+        run: |
+          # A browser upload temp folder such as .pdtmp4232B9/ (or a nested copy
+          # of the export) must never be committed; it duplicates tests and
+          # breaks the type-aware lint.
+          for d in .pdtmp* source aisled-github; do
+            if [ -e "$d" ]; then
+              echo "::error::$d is in the repository — delete it; only the contents of aisled-github/ belong at the repo root."
+              exit 1
+            fi
+          done
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Test
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+
+      - name: Smoke-test the production server on Node 24
+        run: |
+          node --version
+          PORT=4173 node server.mjs &
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:4173/ > /dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ | grep -q '<div id="root"></div>'

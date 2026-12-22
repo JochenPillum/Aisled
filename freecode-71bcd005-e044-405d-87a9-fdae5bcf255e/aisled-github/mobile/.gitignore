@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Generated web copy (filled from ../dist by `bun run sync:web`)
+www/
+
+# Gradle / Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+*.iml
+.idea/
+
+# Keep builds/ — it holds the ready-to-install APK/AAB from `bun run apk`.
