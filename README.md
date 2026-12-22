@@ -209,6 +209,10 @@ Issues and pull requests are welcome. This is an AI-written project directed by 
 - [selfstore](https://www.npmjs.com/package/selfstore) (MIT licence) — the local-first storage and sync library behind cloud sync.
 - [Lucide](https://lucide.dev) icons (ISC licence), [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [DM Sans](https://github.com/googlefonts/dm-fonts) (SIL Open Font License), bundled through `@fontsource-variable`.
 
+## Support
+
+If you find Aisled useful, you can support its development on [Ko-fi](https://ko-fi.com/jochenpillum).
+
 ## License
 
 Copyright © 2026 JochenPillum.
