@@ -132,7 +132,8 @@ Checks:
 ```sh
 bun run typecheck  # tsc -b
 bun run lint       # vp lint (type-aware, also checks tests/)
-bun run test       # 282 logic tests in tests/
+bun run test       # 287 logic tests in tests/
+bun run audit      # dependency advisories for bun.lock (also: cd mobile && bun run audit)
 ```
 
 ## Put it on the web
@@ -185,13 +186,24 @@ public/                   favicon, web manifest and app icons (PWA install)
 .github/workflows/release.yml     creates the GitHub release for a v* tag and attaches the APK + server bundle
 .github/workflows/docker.yml      builds the container image and pushes it to ghcr.io for a v* tag
 .github/workflows/pages.yml       publishes dist/ to GitHub Pages on pushes to main
+.github/dependabot.yml            Dependabot: dependency alerts + update pull requests (root, mobile/, actions)
+SECURITY.md                       how to report a vulnerability and how reports are handled
 mobile/                   Capacitor 9 Android project (own package.json, see its README)
 aisled-server/            generated output of bun run pack (not committed)
 ```
 
 ## Tests
 
-`bun run test` runs 282 logic tests across eight files: item parsing and classification in English and German, route ordering, drag reordering, list handling, store types, multi-store trips and visit order, backup export/import (including selective backups and colours), sharing and file naming, language and theme defaults, the unfinished Items note, and cloud sync (record mapping, merges, removals, the sync engine and a real two-device merge with the storage library, in memory). UI flows are checked by hand in the browser and on an Android device.
+`bun run test` runs 287 logic tests across nine files: item parsing and classification in English and German, route ordering, drag reordering, list handling, store types, multi-store trips and visit order, backup export/import (including selective backups and colours), sharing and file naming, language and theme defaults, the unfinished Items note, the localStorage write helper, and cloud sync (record mapping, merges, removals, the sync engine and a real two-device merge with the storage library, in memory). UI flows are checked by hand in the browser and on an Android device.
+
+## Security
+
+- **Dependabot** ([`.github/dependabot.yml`](.github/dependabot.yml)) watches the npm dependencies of the web app (repository root) and of the Android project ([`mobile/`](mobile/README.md)), plus the GitHub Actions used by the workflows. GitHub raises Dependabot alerts for known advisories and opens pull requests for security updates and routine version bumps (grouped by minor/patch; majors and security fixes come one at a time). Nothing is merged automatically — every dependency pull request runs through CI and is reviewed by hand.
+- **`bun run audit`** runs `bun audit` against the committed `bun.lock` and lists known advisories; the same script exists in `mobile/`. It is never part of `dev`, `build` or `test`, so auditing cannot break local development.
+- **CI** has a separate `audit` job: the web app's dependency tree fails the build on any advisory, the Android build tooling on high and critical ones (lower-severity findings there are dev-only tools and stay with Dependabot alerts).
+- **Reporting a vulnerability:** please report privately — open the repository's **Security** tab on GitHub and choose **Report a vulnerability**. Do not open a public issue for a suspected vulnerability. See [`SECURITY.md`](SECURITY.md) for what to include, what is in scope, and the supported versions.
+
+Vulnerability reports are acknowledged, checked against the latest release (`1.02-alpha`) and the `main` branch, and fixed in a new release with a note in [`CHANGELOG.md`](CHANGELOG.md) when a safe fix exists. There is no guaranteed response time, and fixes are not backported to older releases.
 
 ## Contributing
 
@@ -208,10 +220,6 @@ Issues and pull requests are welcome. This is an AI-written project directed by 
 
 - [selfstore](https://www.npmjs.com/package/selfstore) (MIT licence) — the local-first storage and sync library behind cloud sync.
 - [Lucide](https://lucide.dev) icons (ISC licence), [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [DM Sans](https://github.com/googlefonts/dm-fonts) (SIL Open Font License), bundled through `@fontsource-variable`.
-
-## Support
-
-If you find Aisled useful, you can support its development on [Ko-fi](https://ko-fi.com/jochenpillum).
 
 ## License
 

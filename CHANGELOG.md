@@ -8,6 +8,22 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 
 ## English
 
+### [Unreleased]
+
+#### Added
+
+- **Dependency security scanning:** `.github/dependabot.yml` configures weekly Dependabot checks for the npm dependencies of the web app (root `bun.lock`) and the Android project (`mobile/bun.lock`), plus monthly checks for the GitHub Actions used by the workflows. Dependabot alerts report known advisories and update pull requests are opened for security fixes and routine bumps (minor/patch grouped, majors and security updates single) — nothing is merged automatically.
+- **`bun run audit`** (root and `mobile/`) runs `bun audit` against the committed lockfile. CI has a new, separate `audit` job: the web app's dependency tree fails on any advisory, the Android build tooling on high and critical ones. Audits never run as part of `dev`, `build` or `test`.
+- **`SECURITY.md`** and a new Security section in `README.md` / `README.de.md`: how to report a vulnerability privately through GitHub, what is in scope, supported versions, and how reports and automated findings are handled.
+
+#### Changed
+
+- **Internal cleanup (no behaviour change):** the seven `localStorage` state/effect pairs in `src/App.tsx` now go through a reusable `useLocalStorage` hook (`src/lib/useLocalStorage.ts`, with a small `writeStoredValue` helper covered by `tests/useLocalStorage.test.ts`). Repeated store/list lookups, item placement checks and the import preparation steps in `App.tsx` were pulled into shared helpers, a dead ternary in the import-error dialog was removed, and `tr` is now memoised with `useCallback`. All data keys, formats, defaults and UI texts are unchanged.
+
+#### Fixed
+
+- **App freezing / ignoring taps after adding a store:** cloud sync reported every single store write to the app, so while a push was still in progress (lists first, layout last) the app briefly saw a list without its layout, emptied its state, and fired a second push that removed the records again. That flipped the screen between the editor and the store picker in a tight loop until the browser gave up. The sync engine now reports one change after the whole push batch has finished; a push that fails before writing anything reports nothing. Covered by a new test in `tests/sync.test.ts`.
+
 ### [1.02-alpha] — 2026-12-21 — cloud sync (alpha)
 
 An early alpha of optional cloud sync, plus one important removal: the encrypted backup is gone. Aisled still works completely on the device, exactly as before.
@@ -70,6 +86,22 @@ Copyright © 2026 JochenPillum. Aisled is licensed under the **European Union Pu
 Alle wichtigen Änderungen an Aisled stehen hier. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionsnummern
 folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
+
+### [Unreleased]
+
+#### Hinzugefügt
+
+- **Automatische Sicherheitsprüfung der Abhängigkeiten:** `.github/dependabot.yml` richtet wöchentliche Dependabot-Prüfungen für die npm-Abhängigkeiten der Web-App (Wurzel-`bun.lock`) und des Android-Projekts (`mobile/bun.lock`) ein, dazu monatliche Prüfungen der in den Workflows verwendeten GitHub Actions. Dependabot-Warnungen melden bekannte Sicherheitslücken, und für Sicherheitsfixes sowie regelmäßige Versionssprünge werden Pull Requests geöffnet (Minor/Patch gebündelt, Major- und Sicherheitsupdates einzeln) — nichts wird automatisch zusammengeführt.
+- **`bun run audit`** (Wurzel und `mobile/`) führt `bun audit` gegen die eingecheckte Lockdatei aus. Die CI hat einen neuen, eigenen `audit`-Job: Die Abhängigkeiten der Web-App lassen den Build bei jeder Meldung fehlschlagen, die Android-Build-Werkzeuge erst bei hohen und kritischen. Die Prüfung läuft nie als Teil von `dev`, `build` oder `test`.
+- **`SECURITY.md`** und ein neuer Abschnitt „Sicherheit“ in `README.md` / `README.de.md`: wie man eine Sicherheitslücke privat über GitHub meldet, was dazugehört, welche Versionen unterstützt werden und wie mit Meldungen und automatischen Funden umgegangen wird.
+
+#### Geändert
+
+- **Interner Aufräum-Pass (keine Verhaltensänderung):** Die sieben `localStorage`-Paare aus Zustand und Effekt in `src/App.tsx` laufen jetzt über einen wiederverwendbaren Hook `useLocalStorage` (`src/lib/useLocalStorage.ts`, mit dem kleinen Helfer `writeStoredValue`, abgedeckt durch `tests/useLocalStorage.test.ts`). Wiederholte Laden-/Listen-Suchen, die Artikel-Platzierungsprüfung und die Vorbereitungsschritte beim Import in `App.tsx` stecken nun in gemeinsamen Helfern, ein toter Ternary im Importfehler-Dialog wurde entfernt und `tr` wird mit `useCallback` gemerkt. Alle Datenschlüssel, Formate, Standardwerte und Oberflächentexte sind unverändert.
+
+#### Behoben
+
+- **App friert ein / reagiert nach dem Hinzufügen eines Ladens nicht mehr:** Der Cloud-Sync meldete jeden einzelnen Schreibvorgang an die App. Während eines laufenden Pushs (zuerst Listen, zuletzt Layouts) sah die App deshalb kurz eine Liste ohne zugehöriges Layout, leerte ihren Zustand und startete einen zweiten Push, der die Datensätze wieder entfernte. Dadurch wechselte die Anzeige in einer engen Schleife zwischen Editor und Ladenauswahl, bis der Browser aufgab. Die Sync-Engine meldet jetzt erst nach Abschluss des gesamten Pushs eine Änderung; ein Push, der vor dem ersten Schreiben scheitert, meldet nichts. Abgedeckt durch einen neuen Test in `tests/sync.test.ts`.
 
 ### [1.02-alpha] — 2026-12-21 — Cloud-Sync (Alpha)
 

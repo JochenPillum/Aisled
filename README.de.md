@@ -132,7 +132,8 @@ Prüfungen:
 ```sh
 bun run typecheck  # tsc -b
 bun run lint       # vp lint (typgeprüft, prüft auch tests/)
-bun run test       # 282 Logik-Tests in tests/
+bun run test       # 287 Logik-Tests in tests/
+bun run audit      # Sicherheitslücken in bun.lock (auch: cd mobile && bun run audit)
 ```
 
 ## Ins Web bringen
@@ -185,13 +186,24 @@ public/                   Favicon, Web-Manifest und App-Symbole (PWA-Installatio
 .github/workflows/release.yml     erstellt das GitHub-Release für einen v*-Tag und hängt APK + Server-Paket an
 .github/workflows/docker.yml      baut das Container-Image und pusht es zu ghcr.io für einen v*-Tag
 .github/workflows/pages.yml       veröffentlicht dist/ bei Pushes auf main auf GitHub Pages
+.github/dependabot.yml            Dependabot: Abhängigkeitswarnungen + Update-Pull-Requests (Wurzel, mobile/, Actions)
+SECURITY.md                       wie man eine Sicherheitslücke meldet und wie damit umgegangen wird
 mobile/                   Capacitor-9-Android-Projekt (eigene package.json, siehe eigene README)
 aisled-server/            erzeugt von bun run pack (nicht eingecheckt)
 ```
 
 ## Tests
 
-`bun run test` führt 282 Logik-Tests in acht Dateien aus: Einlesen und Zuordnen von Artikeln auf Deutsch und Englisch, Sortierung nach Laufrichtung, Ziehen und Umsortieren, Listenverwaltung, Ladenarten, Einkäufe mit mehreren Läden und Reihenfolge, Backup-Export/Import (inklusive selektiver Backups und Farben), Teilen und Dateinamen, Standardsprache und -design, die unfertige Artikel-Notiz sowie Cloud-Sync (Datensatz-Zuordnung, Zusammenführen, Löschungen, die Sync-Engine und eine echte Zusammenführung zweier Geräte mit der Speicher-Bibliothek im Arbeitsspeicher). Die Oberfläche wird von Hand im Browser und auf einem Android-Gerät geprüft.
+`bun run test` führt 287 Logik-Tests in neun Dateien aus: Einlesen und Zuordnen von Artikeln auf Deutsch und Englisch, Sortierung nach Laufrichtung, Ziehen und Umsortieren, Listenverwaltung, Ladenarten, Einkäufe mit mehreren Läden und Reihenfolge, Backup-Export/Import (inklusive selektiver Backups und Farben), Teilen und Dateinamen, Standardsprache und -design, die unfertige Artikel-Notiz, den localStorage-Schreibhelfer sowie Cloud-Sync (Datensatz-Zuordnung, Zusammenführen, Löschungen, die Sync-Engine und eine echte Zusammenführung zweier Geräte mit der Speicher-Bibliothek im Arbeitsspeicher). Die Oberfläche wird von Hand im Browser und auf einem Android-Gerät geprüft.
+
+## Sicherheit
+
+- **Dependabot** ([`.github/dependabot.yml`](.github/dependabot.yml)) beobachtet die npm-Abhängigkeiten der Web-App (Repository-Wurzel) und des Android-Projekts ([`mobile/`](mobile/README.md)) sowie die in den Workflows verwendeten GitHub Actions. GitHub meldet bekannte Sicherheitslücken als Dependabot-Warnungen und öffnet Pull Requests für Sicherheitsupdates und regelmäßige Versionssprünge (Minor/Patch gebündelt; Major- und Sicherheitsupdates einzeln). Nichts wird automatisch zusammengeführt — jeder Abhängigkeits-Pull-Request läuft durch die CI und wird von Hand geprüft.
+- **`bun run audit`** führt `bun audit` gegen die eingecheckte `bun.lock` aus und listet bekannte Sicherheitslücken; dasselbe Skript gibt es in `mobile/`. Es ist nie Teil von `dev`, `build` oder `test` — die Prüfung kann die lokale Entwicklung also nicht stören.
+- **Die CI** hat einen eigenen `audit`-Job: Die Abhängigkeiten der Web-App lassen den Build bei jeder Meldung fehlschlagen, die Android-Build-Werkzeuge erst bei hohen und kritischen (leichtere Funde dort betreffen reine Entwicklungswerkzeuge und bleiben bei den Dependabot-Warnungen).
+- **Eine Sicherheitslücke melden:** Bitte privat — öffne im GitHub-Repository den Reiter **Security** und wähle **Report a vulnerability**. Öffne für eine vermutete Sicherheitslücke bitte kein öffentliches Issue. Was du angeben solltest, was dazugehört und welche Versionen unterstützt werden, steht in [`SECURITY.md`](SECURITY.md).
+
+Meldungen werden bestätigt, gegen den neuesten Release (`1.02-alpha`) und den `main`-Zweig geprüft und — sobald es einen sicheren Fix gibt — in einer neuen Version behoben und in [`CHANGELOG.md`](CHANGELOG.md) vermerkt. Eine Antwortzeit wird nicht garantiert, und Fixes werden nicht in ältere Releases zurückportiert.
 
 ## Mitwirken
 

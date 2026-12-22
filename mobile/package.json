@@ -5,6 +5,7 @@
   "license": "EUPL-1.2",
   "description": "Aisled for Android: a Capacitor shell around the built web app in ../dist",
   "scripts": {
+    "audit": "bun audit",
     "sync:web": "node tools/sync-mobile-web.mjs",
     "cap": "cap",
     "sync": "bun run sync:android",

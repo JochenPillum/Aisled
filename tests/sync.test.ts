@@ -513,6 +513,47 @@ describe("createSyncEngine", () => {
     expect(fake.collections.layouts).toHaveLength(2);
     engine.dispose();
   });
+
+  test("a push notifies once, after the whole batch is written", async () => {
+    const fake = makeFakeStore();
+    // The fake notifies after each write, like selfstore does. Snapshot what
+    // the app would see at every notification: it must only ever see a
+    // complete data set, never the half-written "lists first" state.
+    const seen: Array<AppData | null> = [];
+    const engine = createSyncEngine(
+      { onStoreChange: () => seen.push(engine.load()), onView: () => {} },
+      async () => fake.store,
+    );
+    await engine.init();
+    seen.length = 0;
+
+    await engine.push(makeData());
+    expect(fake.calls).toEqual(["put:lists", "put:items", "put:layouts"]);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.layouts).toHaveLength(2);
+
+    // A remote merge still reaches the app right away.
+    fake.remoteWrite("layouts", {
+      id: "remote-store",
+      name: "Remote",
+      storeType: "supermarket",
+      order: 9,
+      sections: [],
+      createdAt: 60,
+    });
+    expect(seen).toHaveLength(2);
+    expect(seen[1]?.layouts.map((layout) => layout.id)).toContain("remote-store");
+
+    // A push that fails before writing anything sends no notice (the store
+    // did not change); the failure still reaches the caller.
+    const before = seen.length;
+    fake.failPuts("disk full");
+    const changed = makeData();
+    changed.layouts[0].lists[0].items[0].name = "Changed";
+    await expect(engine.push(changed)).rejects.toThrow("disk full");
+    expect(seen.length).toBe(before);
+    engine.dispose();
+  });
 });
 
 // ---------------------------------------------------------------------------

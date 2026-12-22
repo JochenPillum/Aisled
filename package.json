@@ -11,6 +11,7 @@
     "preview": "vp preview",
     "test": "vp test run",
     "typecheck": "tsc -b",
+    "audit": "bun audit",
     "start": "node server.mjs",
     "pack": "bun run build && node tools/pack-server.mjs"
   },
