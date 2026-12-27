@@ -56,6 +56,7 @@ import {
   type ShoppingList,
   type StoreType,
 } from "./lib/groceries";
+import { cardAppByPackage, openCardApp } from "./lib/cardApps";
 import { I18nContext, LANG_KEY } from "./lib/i18n";
 import {
   defaultVisitOrder,
@@ -545,6 +546,51 @@ export default function App() {
   /** Layout name is only editable inside the edit view (pen button). */
   function handleLayoutNameChange(name: string) {
     updateActiveLayout((layout) => ({ ...layout, name }));
+  }
+
+  /**
+   * Layout editor: saves (or clears) the customer-card app of the active
+   * store. The app opens from the button on the List step once a list of this
+   * store is finished.
+   */
+  function handleCardAppChange(packageName: string | null) {
+    const clean = cardAppByPackage(packageName)?.packageName ?? null;
+    updateActiveLayout((layout) =>
+      layout.cardApp === clean ? layout : { ...layout, cardApp: clean },
+    );
+    const app = cardAppByPackage(clean);
+    if (app) {
+      showToast(
+        tr(
+          `${app.name} opens from the List step once this store’s list is finished.`,
+          `${app.name} öffnet sich in Schritt 3, sobald die Liste dieses Ladens fertig ist.`,
+        ),
+      );
+    }
+  }
+
+  /** Finished-list button: opens the store's customer-card app (Android app only). */
+  async function handleOpenCardApp(packageName: string) {
+    const name = cardAppByPackage(packageName)?.name ?? tr("Customer-card app", "Kundenkarten-App");
+    const outcome = await openCardApp(packageName);
+    if (outcome === "opened") return;
+    if (outcome === "unavailable") {
+      showToast(
+        tr(
+          `${name} can only be opened in the Aisled Android app.`,
+          `${name} lässt sich nur in der Aisled-Android-App öffnen.`,
+        ),
+      );
+    } else if (outcome === "not-installed") {
+      showToast(
+        tr(
+          `${name} is not installed on this device.`,
+          `${name} ist auf diesem Gerät nicht installiert.`,
+        ),
+      );
+    } else {
+      showToast(tr(`${name} could not be opened.`, `${name} konnte nicht geöffnet werden.`));
+    }
   }
 
   function handleRenameSection(sectionId: string, name: string) {
@@ -1111,6 +1157,7 @@ export default function App() {
           name: listLabel(layout, list),
           sections: layout.sections,
           items: list.items,
+          cardApp: layout.cardApp ?? null,
         });
       }
     }
@@ -1273,6 +1320,10 @@ export default function App() {
             onCreateLayout={handleCreateLayout}
             onSelectLayout={handleSelectLayout}
             onLayoutNameChange={handleLayoutNameChange}
+            onChangeCardApp={handleCardAppChange}
+            onOpenCardApp={(packageName) => {
+              void handleOpenCardApp(packageName);
+            }}
             onRenameSection={handleRenameSection}
             onChangeSectionType={handleChangeSectionType}
             onChangeSectionColor={handleChangeSectionColor}
@@ -1318,6 +1369,9 @@ export default function App() {
             onAddMore={(layoutId, listId) => {
               if (layoutId && listId) handleActivateList(layoutId, listId);
               setStep(2);
+            }}
+            onOpenCardApp={(packageName) => {
+              void handleOpenCardApp(packageName);
             }}
             onWrite={() => setStep(2)}
             onEditRoute={handleOpenLayout}

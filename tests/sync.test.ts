@@ -48,6 +48,7 @@ function makeLayout(id: string, name: string): SavedLayout {
       { id: `${id}-party`, name: "Party", items: [makeItem(`${id}-i3`, "Crisps", null, { createdAt: 2 })] },
     ],
     activeListId: `${id}-party`,
+    cardApp: null,
   };
 }
 

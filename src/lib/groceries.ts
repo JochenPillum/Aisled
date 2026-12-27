@@ -39,6 +39,7 @@ import {
   Sun,
   Wheat,
 } from "lucide-react";
+import { normalizeCardApp } from "./cardApps";
 
 export const SECTION_TYPES = [
   "produce",
@@ -419,6 +420,11 @@ export interface SavedLayout {
   lists: ShoppingList[];
   /** The list currently shown for this store on the Items and List steps. */
   activeListId: string;
+  /**
+   * Package name of the customer-card app opened by the button on the List
+   * step once a list of this store is finished, or null when none is chosen.
+   */
+  cardApp: string | null;
 }
 
 export interface AppData {
@@ -438,6 +444,7 @@ export function activeLayout(data: AppData): SavedLayout {
       sections: [],
       lists: [],
       activeListId: "",
+      cardApp: null,
     }
   );
 }
@@ -598,6 +605,7 @@ export function createLayout(
     sections: typicalSections(storeType),
     lists: [list],
     activeListId: list.id,
+    cardApp: null,
   };
 }
 
@@ -609,7 +617,15 @@ export function createAppData(layout: SavedLayout): AppData {
     : lists[0].id;
   return {
     version: 1,
-    layouts: [{ ...layout, storeType: layout.storeType ?? "grocery", lists, activeListId }],
+    layouts: [
+      {
+        ...layout,
+        storeType: layout.storeType ?? "grocery",
+        lists,
+        activeListId,
+        cardApp: normalizeCardApp(layout.cardApp),
+      },
+    ],
     activeLayoutId: layout.id,
   };
 }
@@ -3923,6 +3939,7 @@ export function parseStoredData(value: unknown): AppData | null {
       sections: Section[];
       lists: ShoppingList[] | null;
       activeListId: string;
+      cardApp: string | null;
       legacyItems: Item[] | null;
     }> = [];
     for (const entry of data.layouts) {
@@ -3948,6 +3965,7 @@ export function parseStoredData(value: unknown): AppData | null {
         sections,
         lists,
         activeListId: typeof layout.activeListId === "string" ? layout.activeListId : "",
+        cardApp: normalizeCardApp(layout.cardApp),
         legacyItems: legacy,
       });
     }
@@ -3978,6 +3996,7 @@ export function parseStoredData(value: unknown): AppData | null {
           sections: layout.sections,
           lists,
           activeListId,
+          cardApp: layout.cardApp,
         };
       }
 
@@ -3992,6 +4011,7 @@ export function parseStoredData(value: unknown): AppData | null {
         sections: layout.sections,
         lists: [list],
         activeListId: list.id,
+        cardApp: layout.cardApp,
       };
     });
     return { version: 1, layouts, activeLayoutId };
@@ -4011,6 +4031,7 @@ export function parseStoredData(value: unknown): AppData | null {
       sections,
       lists: [list],
       activeListId: list.id,
+      cardApp: null,
     };
     return { version: 1, layouts: [layout], activeLayoutId: layout.id };
   }

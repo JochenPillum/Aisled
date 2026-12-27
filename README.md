@@ -10,8 +10,11 @@ Map your usual supermarket or drugstore once, write your items the way you'd say
 
 **Download:** the [latest release](../../releases/latest) has the Android APK, a ready-to-run server bundle and the Docker image — see [Releases](#releases).
 
+**New in 1.04-beta:** each store can now open its customer-card app. At the end of the layout editor a tick box lets you choose the store's loyalty app; when a list is finished, a short **Customer Card** prompt asks whether to open it and an **Open <App>** button stays on the finished list. Opening works in the Android app; the browser explains where it does. Details in [CHANGELOG.md](CHANGELOG.md).
+
 - Works fully in the browser — no account, no backend, no tracking; everything stays on your device.
 - Ships as a website that can be installed from the browser (web manifest and icons) **and** as a native Android app ([`mobile/`](mobile/README.md), fully offline).
+- **Customer-card apps (Android):** pick your store's loyalty app (Payback, REWE, Lidl Plus, dm, …) per layout; when a list is finished, one tap opens it — or answer the **Customer Card** prompt that appears when you tick off the last item. **Open a customer-card app** on the start page launches any installed supported app.
 - Optional **cloud sync (alpha)**: keep several devices in step through your own WebDAV server (Nextcloud, ownCloud…) or S3-compatible bucket — off by default, no Aisled server in between, and **not encrypted**.
 - English and German, light / dark / OLED black themes, accessibility options, and backup files you own.
 
@@ -27,6 +30,8 @@ Map your usual supermarket or drugstore once, write your items the way you'd say
 - Step 1 is a checklist of all your stores. Tick every store you're visiting today — one or several. Any store, including the last ticked one, can be unticked again; while **nothing is ticked, Next step, Items and List stay blocked**.
 - **+ Add store** creates another layout for a supermarket or drugstore; the pencil on each row opens the editor.
 - The **editor** reorders stops by dragging the grip (touch and mouse), renames stops, changes their category, adds or removes stops, and sets each stop's colour from a palette of 16 colours, a free colour picker, or the default. Optional stops this store type offers but doesn't use yet (e.g. Toys, Multimedia, Promotions) appear as chips you can tap to add.
+- At the end of the editor, the tick box **Open a customer-card app when the list is finished** opens a chooser with the supported loyalty apps installed on the device (Android); untick it to clear the choice.
+- The start page has an **Open a customer-card app** button: it lists every installed supported card app and opens the one you tap, without starting a list.
 - **Lists belong to one shopping run.** Each ticked store keeps its own list, and a store can hold extra lists besides its main one (`List 2`, `List 3`, …). Multiple lists exist because a single run can cover several stores — they are not a planner for future trips or for saving lists for later.
 
 ### 2 · Items — write it naturally
@@ -45,6 +50,7 @@ Map your usual supermarket or drugstore once, write your items the way you'd say
 - Each list shows its own progress ("3 of 7 items"). Tick items off as you shop; **a finished list folds down to a single "Finished" line** and opens again on tap. Unticking an item brings it back to normal for next time.
 - Edit or remove items, **Add more items**, **Clear list** (undoable), or clear just the picked-up items. A fully ticked-off list is cleared the next time the app opens.
 - **Share list** opens the share sheet: send it to a chat app (system share sheet), copy the numbered text, or save it as a `.txt` file. With more than one filled list, tick boxes let you choose which lists to share together.
+- **Customer-card app when finished:** if the store has a card app chosen, ticking off the last open item asks *Customer Card — open it now?* (or *Not now*), and the finished list keeps an **Open <App>** button. In the Android app this brings the loyalty app to the foreground; in the browser a message explains that opening only works in the app.
 - Layout changes go through Step 1 (the header stepper reaches every step).
 
 ### Settings
@@ -101,7 +107,7 @@ Every version is published on the [latest release page](../../releases/latest); 
 
 | Release asset | What it is | How to use |
 |---|---|---|
-| `aisled-<version>.apk` | The Android app, debug-signed (package `app.aisled.mobile`, Android 8.0+) — [latest release](../../releases/latest) currently ships `aisled-1.02-alpha.apk` | Copy it to the phone, allow "install unknown apps", install. For testing and sideloading; not a Play Store upload (see [`mobile/README.md`](mobile/README.md) for release signing). |
+| `aisled-<version>.apk` | The Android app, debug-signed (package `app.aisled.mobile`, Android 8.0+) — [latest release](../../releases/latest) currently ships `aisled-1.04-beta.apk` | Copy it to the phone, allow "install unknown apps", install. For testing and sideloading; not a Play Store upload (see [`mobile/README.md`](mobile/README.md) for release signing). |
 | `aisled-server-<version>.zip` | The built web app together with `server.mjs` — the ready-to-run folder from `bun run pack` | Unzip on any server with Node.js 24+ or Bun and run `PORT=8080 node server.mjs` |
 | Docker image `ghcr.io/jochenpillum/aisled:<version>` and `:latest` | The same server bundle as a container image on the GitHub Container Registry, listening on port 3000 | `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` |
 
@@ -111,7 +117,7 @@ The images live under this repository's GitHub account, `JochenPillum`. Registry
 
 The native Android app lives in its own Capacitor 9 project in [`mobile/`](mobile/README.md) (Android only — iOS is not supported). It wraps the same web bundle, works fully offline, and keeps data on the device.
 
-- **Version 1.02-alpha** — download `aisled-1.02-alpha.apk` from the [latest release](../../releases/latest), or use the debug build in `mobile/builds/aisled-debug.apk` (package `app.aisled.mobile`, Android 8.0+).
+- **Version 1.04-beta** — download `aisled-1.04-beta.apk` from the [latest release](../../releases/latest), or use the debug build in `mobile/builds/aisled-debug.apk` (package `app.aisled.mobile`, Android 8.0+).
 - Rebuild after web changes: `cd mobile && bun run apk`.
 - Play Store bundle: `bun run aab:release` after adding a private upload key — see [`mobile/README.md`](mobile/README.md) for signing, icons and version bumps.
 
@@ -142,8 +148,8 @@ Aisled is a static site: no API, no database, no secrets.
 
 - **Any static host** — upload the contents of `dist/` (GitHub Pages, Cloudflare Pages, Netlify, nginx, a bucket…). Asset paths are relative (`./assets/…`), so it works at a domain root or in a subfolder like `https://example.com/aisled/` without rebuilding.
 - **GitHub Pages** — the repository includes `.github/workflows/pages.yml`, which builds and publishes `dist/` on every push to `main` (or by hand from the Actions tab). Enable it once under Settings → Pages → Build and deployment → Source: **GitHub Actions**; the site is then served at `https://jochenpillum.github.io/Aisled/` (relative asset paths, no routing to configure).
-- **Ready-to-run folder** — `bun run pack` writes `aisled-server/`: the built site plus `server.mjs`, a zero-dependency static server (Node.js 24+ or Bun). Copy the folder to a server and run `PORT=8080 node server.mjs` (or download `aisled-server-1.02-alpha.zip` from the [latest release](../../releases/latest)). It caches hashed assets long-term and `index.html` not at all.
-- **Docker** — a prebuilt image is published to the GitHub Container Registry with every release: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (or pin a version such as `:1.02-alpha`). Build it yourself with `docker build -t aisled .` — it builds with Bun and serves `dist/` with Node.js 24 on port 3000.
+- **Ready-to-run folder** — `bun run pack` writes `aisled-server/`: the built site plus `server.mjs`, a zero-dependency static server (Node.js 24+ or Bun). Copy the folder to a server and run `PORT=8080 node server.mjs` (or download `aisled-server-1.04-beta.zip` from the [latest release](../../releases/latest)). It caches hashed assets long-term and `index.html` not at all.
+- **Docker** — a prebuilt image is published to the GitHub Container Registry with every release: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (or pin a version such as `:1.04-beta`). Build it yourself with `docker build -t aisled .` — it builds with Bun and serves `dist/` with Node.js 24 on port 3000.
 
 **Installing the web version:** the site ships a web manifest (`public/manifest.webmanifest`) and icons, so Chrome, Edge and Safari offer to install it as an app in its own window. There is no service worker, so an installed web app still loads from the network on a cold start — for offline use, install the Android app.
 
@@ -157,6 +163,7 @@ src/
   components/
     StepOne.tsx           first run, store checklist, editor view
     LayoutEditor.tsx      stop reordering (drag), renaming, colour palette, optional stops
+    CardAppDialog.tsx     customer-card app chooser, start-page launcher, "Customer Card" prompt
     StepTwo.tsx           note pad, live preview, target/store switcher, Create/Add list
     StepThree.tsx         stacked walking lists, progress, minimize finished lists, share bar
     OrderDialog.tsx       "in which order will you visit?" dialog
@@ -175,10 +182,12 @@ src/
     settings.ts           preferences (larger view, colourblind, picked-up at bottom)
     theme.ts              light / dark / oled theme
     share.ts              Web Share, Android SaveFile plugin, browser download
+    cardApps.ts           supported customer-card apps, CardApp plugin bridge
     itemsDraft.ts         unfinished Items note
+    useLocalStorage.ts    React state mirrored to localStorage (one hook for all stored values)
     i18n.ts               English/German context
   styles/                 base.css (tokens, controls, modals) + app.css (layout, steps)
-tests/                    logic tests (vite-plus/test), incl. sync.test.ts (cloud sync)
+tests/                    logic tests (vite-plus/test), incl. sync.test.ts (cloud sync) and cardApps.test.ts (card apps + Android manifest)
 tools/pack-server.mjs     writes aisled-server/ (bun run pack)
 server.mjs                zero-dependency static server
 public/                   favicon, web manifest and app icons (PWA install)
@@ -194,7 +203,7 @@ aisled-server/            generated output of bun run pack (not committed)
 
 ## Tests
 
-`bun run test` runs 287 logic tests across nine files: item parsing and classification in English and German, route ordering, drag reordering, list handling, store types, multi-store trips and visit order, backup export/import (including selective backups and colours), sharing and file naming, language and theme defaults, the unfinished Items note, the localStorage write helper, and cloud sync (record mapping, merges, removals, the sync engine and a real two-device merge with the storage library, in memory). UI flows are checked by hand in the browser and on an Android device.
+`bun run test` runs 297 logic tests across ten files: item parsing and classification in English and German, route ordering, drag reordering, list handling, store types, multi-store trips and visit order, backup export/import (including selective backups and colours), sharing and file naming, language and theme defaults, the unfinished Items note, the localStorage hook, the customer-card app catalog (and that the Android manifest declares the same packages), and cloud sync (record mapping, merges, removals, a batched push that notifies the app only once, the sync engine and a real two-device merge with the storage library, in memory). UI flows are checked by hand in the browser and on an Android device.
 
 ## Security
 
@@ -203,7 +212,7 @@ aisled-server/            generated output of bun run pack (not committed)
 - **CI** has a separate `audit` job: the web app's dependency tree fails the build on any advisory, the Android build tooling on high and critical ones (lower-severity findings there are dev-only tools and stay with Dependabot alerts).
 - **Reporting a vulnerability:** please report privately — open the repository's **Security** tab on GitHub and choose **Report a vulnerability**. Do not open a public issue for a suspected vulnerability. See [`SECURITY.md`](SECURITY.md) for what to include, what is in scope, and the supported versions.
 
-Vulnerability reports are acknowledged, checked against the latest release (`1.02-alpha`) and the `main` branch, and fixed in a new release with a note in [`CHANGELOG.md`](CHANGELOG.md) when a safe fix exists. There is no guaranteed response time, and fixes are not backported to older releases.
+Vulnerability reports are acknowledged, checked against the latest release (`1.04-beta`) and the `main` branch, and fixed in a new release with a note in [`CHANGELOG.md`](CHANGELOG.md) when a safe fix exists. There is no guaranteed response time, and fixes are not backported to older releases.
 
 ## Contributing
 

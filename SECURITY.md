@@ -7,7 +7,7 @@ are taken seriously and handled as described here.
 
 | Version | Supported |
 |---|---|
-| `main` branch and the latest published release (currently `1.02-alpha`) | Yes — fixes land here first |
+| `main` branch and the latest published release (currently `1.04-beta`) | Yes — fixes land here first |
 | Older releases | No — please update to the latest release |
 
 The Android app (`mobile/`) and the web app share the same source; a fix is

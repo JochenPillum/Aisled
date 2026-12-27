@@ -8,7 +8,28 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 
 ## English
 
-### [Unreleased]
+### [1.04-beta] — 2026-12-27 — customer-card apps
+
+#### Added
+
+- **Customer-card app per store (Android):** at the end of the layout editor a new tick box, *Open a customer-card app when the list is finished*, opens a chooser with the supported loyalty apps installed on the device (Payback, Kaufland, Lidl Plus, REWE, Mein dm, Rossmann, ALDI SÜD, EDEKA, Netto, PENNY, ALDI Nord, Müller, NORMA, Globus, famila). The chosen app is saved with the store (`cardApp` on the layout) and travels with cloud sync and backup files; unticking the box clears it.
+- **Finished-list button and prompt:** once every item of a list is ticked off, the finished list offers an **Open <App>** button — in the folded "Finished" line as well as in the open list. Ticking off the last open item also pops up a **Customer Card / Kundenkarte** dialog asking whether to open the chosen app now or not ("Not now").
+- **Launcher on the start page:** an **Open a customer-card app** button on the Your Store step lists every supported card app installed on the phone (in the browser: the full catalog, with the same note) and opens the tapped one — handy when you just want the loyalty app without starting a list.
+- **Android bridge:** new local Capacitor plugin `CardAppPlugin` (`installed` asks which of the supported packages are on the phone, `open` starts the app's launch intent). `AndroidManifest.xml` declares the 15 packages under `<queries>` so Android 11+ reports them; nothing is shared with the card app.
+- **In the browser:** the chooser and the start-page launcher list all supported apps and note that opening only works in the Android app; the finished-list button and the prompt explain this with a toast instead of failing silently.
+- **Tests:** `tests/cardApps.test.ts` checks the app catalog, that the manifest declares exactly the same packages, the data validation (unknown package names are dropped from saved data, sync records and imports) and backup copies. Suite: 297 tests in ten files.
+
+#### Changed
+
+- **Android app (1.04-beta, versionCode 5):** rebuilt from the same web bundle; beta build. Release downloads for this version: `aisled-1.04-beta.apk`, `aisled-server-1.04-beta.zip`, Docker `ghcr.io/jochenpillum/aisled:1.04-beta` (also tagged `:latest`).
+- **Sync records** carry `cardApp` on each layout; devices on older versions ignore the extra field.
+
+#### Good to know
+
+- Opening third-party card apps and the "installed apps" query are reviewed in code and the web flow is covered by logic tests, but have not been exercised on a real Android device here — try the chooser and the finished-list button on a phone.
+- Still Android only, still debug-signed; all features from 1.03-alpha and earlier are unchanged.
+
+### [1.03-alpha] — 2026-12-22 — security scanning & reliability fixes
 
 #### Added
 
@@ -18,11 +39,13 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 
 #### Changed
 
+- **Android app (1.03-alpha, versionCode 4):** rebuilt from the same web bundle with the sync fix; alpha build. Release downloads for this version: `aisled-1.03-alpha.apk`, `aisled-server-1.03-alpha.zip`, Docker `ghcr.io/jochenpillum/aisled:1.03-alpha` (also tagged `:latest`).
 - **Internal cleanup (no behaviour change):** the seven `localStorage` state/effect pairs in `src/App.tsx` now go through a reusable `useLocalStorage` hook (`src/lib/useLocalStorage.ts`, with a small `writeStoredValue` helper covered by `tests/useLocalStorage.test.ts`). Repeated store/list lookups, item placement checks and the import preparation steps in `App.tsx` were pulled into shared helpers, a dead ternary in the import-error dialog was removed, and `tr` is now memoised with `useCallback`. All data keys, formats, defaults and UI texts are unchanged.
 
 #### Fixed
 
 - **App freezing / ignoring taps after adding a store:** cloud sync reported every single store write to the app, so while a push was still in progress (lists first, layout last) the app briefly saw a list without its layout, emptied its state, and fired a second push that removed the records again. That flipped the screen between the editor and the store picker in a tight loop until the browser gave up. The sync engine now reports one change after the whole push batch has finished; a push that fails before writing anything reports nothing. Covered by a new test in `tests/sync.test.ts`.
+- **CI lint no longer trips over nested copies:** the lint and test ignores in `vite.config.ts` now use `**/` prefixes (`**/mobile/**`, `**/aisled-github/**`, `**/aisled-server/**`, `**/dist/**`, `**/.pdtmp*/**`, `**/node_modules/**`), so a nested export or tool folder is skipped wherever it sits. The CI guard now looks for stray `aisled-github`, `source` and `.pdtmp*` folders at any depth and stops with a clear message instead of a confusing missing-module lint error.
 
 ### [1.02-alpha] — 2026-12-21 — cloud sync (alpha)
 
@@ -87,7 +110,28 @@ Alle wichtigen Änderungen an Aisled stehen hier. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionsnummern
 folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
 
-### [Unreleased]
+### [1.04-beta] — 2026-12-27 — Kundenkarten-Apps
+
+#### Hinzugefügt
+
+- **Kundenkarten-App pro Laden (Android):** Am Ende des Layout-Editors gibt es ein neues Kästchen *Kundenkarten-App öffnen, wenn die Liste fertig ist*. Beim Abhaken öffnet sich eine Auswahl mit den unterstützten Kundenkarten-Apps, die auf dem Gerät installiert sind (Payback, Kaufland, Lidl Plus, REWE, Mein dm, Rossmann, ALDI SÜD, EDEKA, Netto, PENNY, ALDI Nord, Müller, NORMA, Globus, famila). Die gewählte App wird beim Laden gespeichert (`cardApp` am Layout) und wandert mit Cloud-Sync und Backup-Dateien mit; Abwählen des Kästchens löscht die Auswahl.
+- **Button auf der fertigen Liste und Rückfrage:** Sobald alle Artikel einer Liste abgehakt sind, bietet die fertige Liste einen Button **<App> öffnen** — sowohl in der eingeklappten „Fertig“-Zeile als auch in der aufgeklappten Liste. Beim Abhaken des letzten offenen Artikels erscheint außerdem ein Dialog **Kundenkarte / Customer Card** mit der Frage, ob die gewählte App jetzt geöffnet werden soll oder nicht („Nicht jetzt“).
+- **Launcher auf der Startseite:** Ein Button **Kundenkarten-App öffnen** in Schritt „Dein Laden“ listet alle installierten unterstützten Kundenkarten-Apps (im Browser: der ganze Katalog mit demselben Hinweis) und öffnet die angetippte – praktisch, wenn du nur schnell die Kundenkarten-App brauchst, ohne eine Liste anzulegen.
+- **Android-Brücke:** neues lokales Capacitor-Plugin `CardAppPlugin` (`installed` fragt ab, welche der unterstützten Pakete auf dem Handy installiert sind, `open` startet den Start-Intent der App). `AndroidManifest.xml` deklariert die 15 Pakete unter `<queries>`, damit Android 11+ sie meldet; mit der Kundenkarten-App werden keine Daten geteilt.
+- **Im Browser:** Auswahl und Launcher der Startseite zeigen alle unterstützten Apps und weisen darauf hin, dass das Öffnen nur in der Android-App funktioniert; Button auf der fertigen Liste und Rückfrage erklären das per Toast, statt stillschweigend zu scheitern.
+- **Tests:** `tests/cardApps.test.ts` prüft den App-Katalog, dass das Manifest exakt dieselben Pakete deklariert, die Datenprüfung (unbekannte Paketnamen werden aus gespeicherten Daten, Sync-Datensätzen und Importen entfernt) und die Backup-Kopien. Gesamt: 297 Tests in zehn Dateien.
+
+#### Geändert
+
+- **Android-App (1.04-beta, versionCode 5):** neu gebaut aus demselben Web-Bundle; Beta-Build. Release-Dateien dieser Version: `aisled-1.04-beta.apk`, `aisled-server-1.04-beta.zip`, Docker `ghcr.io/jochenpillum/aisled:1.04-beta` (auch als `:latest`).
+- **Sync-Datensätze** tragen `cardApp` an jedem Layout; ältere App-Versionen ignorieren das zusätzliche Feld einfach.
+
+#### Gut zu wissen
+
+- Das Öffnen von Kundenkarten-Apps Dritter und die Abfrage der installierten Apps sind im Code geprüft und der Web-Ablauf ist durch Logik-Tests abgedeckt, aber hier nicht auf einem echten Android-Gerät getestet — probiere Auswahl und Button auf der fertigen Liste auf einem Handy aus.
+- Weiterhin nur Android, weiterhin mit Debug-Schlüssel signiert; alle Funktionen aus 1.03-alpha und früher sind unverändert.
+
+### [1.03-alpha] — 2026-12-22 — Sicherheitsprüfung & Zuverlässigkeits-Fixes
 
 #### Hinzugefügt
 
@@ -97,11 +141,13 @@ folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
 
 #### Geändert
 
+- **Android-App (1.03-alpha, versionCode 4):** neu gebaut aus demselben Web-Bundle mit dem Sync-Fix; Alpha-Build. Release-Dateien dieser Version: `aisled-1.03-alpha.apk`, `aisled-server-1.03-alpha.zip`, Docker `ghcr.io/jochenpillum/aisled:1.03-alpha` (zusätzlich als `:latest`).
 - **Interner Aufräum-Pass (keine Verhaltensänderung):** Die sieben `localStorage`-Paare aus Zustand und Effekt in `src/App.tsx` laufen jetzt über einen wiederverwendbaren Hook `useLocalStorage` (`src/lib/useLocalStorage.ts`, mit dem kleinen Helfer `writeStoredValue`, abgedeckt durch `tests/useLocalStorage.test.ts`). Wiederholte Laden-/Listen-Suchen, die Artikel-Platzierungsprüfung und die Vorbereitungsschritte beim Import in `App.tsx` stecken nun in gemeinsamen Helfern, ein toter Ternary im Importfehler-Dialog wurde entfernt und `tr` wird mit `useCallback` gemerkt. Alle Datenschlüssel, Formate, Standardwerte und Oberflächentexte sind unverändert.
 
 #### Behoben
 
 - **App friert ein / reagiert nach dem Hinzufügen eines Ladens nicht mehr:** Der Cloud-Sync meldete jeden einzelnen Schreibvorgang an die App. Während eines laufenden Pushs (zuerst Listen, zuletzt Layouts) sah die App deshalb kurz eine Liste ohne zugehöriges Layout, leerte ihren Zustand und startete einen zweiten Push, der die Datensätze wieder entfernte. Dadurch wechselte die Anzeige in einer engen Schleife zwischen Editor und Ladenauswahl, bis der Browser aufgab. Die Sync-Engine meldet jetzt erst nach Abschluss des gesamten Pushs eine Änderung; ein Push, der vor dem ersten Schreiben scheitert, meldet nichts. Abgedeckt durch einen neuen Test in `tests/sync.test.ts`.
+- **CI-Lint stolpert nicht mehr über verschachtelte Kopien:** Die Ignorier-Muster für Lint und Tests in `vite.config.ts` beginnen jetzt mit `**/` (`**/mobile/**`, `**/aisled-github/**`, `**/aisled-server/**`, `**/dist/**`, `**/.pdtmp*/**`, `**/node_modules/**`), sodass ein verschachtelter Export- oder Werkzeugordner an beliebiger Stelle übersprungen wird. Die CI-Prüfung sucht nun in jeder Tiefe nach überzähligen `aisled-github`-, `source`- und `.pdtmp*`-Ordnern und bricht mit einer klaren Meldung ab statt mit einem verwirrenden Lint-Fehler über ein fehlendes Modul.
 
 ### [1.02-alpha] — 2026-12-21 — Cloud-Sync (Alpha)
 

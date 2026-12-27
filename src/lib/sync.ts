@@ -1,3 +1,4 @@
+import { normalizeCardApp } from "./cardApps";
 import {
   SECTION_TYPES,
   type AppData,
@@ -34,6 +35,8 @@ export type LayoutRecord = {
   name: string;
   storeType: StoreType;
   sections: Section[];
+  /** Package name of the store's customer-card app, or null. */
+  cardApp: string | null;
   /** Position of the store in the layout switcher (0 = first). */
   order: number;
 };
@@ -94,6 +97,7 @@ export function dataToRecords(data: AppData | null | undefined): SyncRecords {
       name: layout.name,
       storeType: layout.storeType,
       sections: layout.sections.map(plainSection),
+      cardApp: normalizeCardApp(layout.cardApp),
       order: layoutIndex,
     });
     layout.lists.forEach((list, listIndex) => {
@@ -169,6 +173,7 @@ function cleanLayout(raw: Record<string, unknown> | null | undefined): LayoutRec
     name: typeof raw.name === "string" ? raw.name : "",
     storeType: raw.storeType === "drugstore" ? "drugstore" : "grocery",
     sections: parseSections(raw.sections),
+    cardApp: normalizeCardApp(raw.cardApp),
     order: asOrder(raw.order),
   };
 }
@@ -291,6 +296,7 @@ export function recordsToData(records: RawRecords, previous: AppData | null = nu
       sections: record.sections,
       lists,
       activeListId,
+      cardApp: record.cardApp,
     };
   });
 

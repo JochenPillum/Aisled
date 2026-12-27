@@ -404,6 +404,7 @@ export function mergeImportedData(current: AppData, imported: AppData): MergeRes
       sections,
       lists,
       activeListId: newListIdByOld.get(layout.activeListId) ?? lists[0].id,
+      cardApp: layout.cardApp ?? null,
     };
   });
 

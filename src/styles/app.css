@@ -1918,3 +1918,180 @@ button.walk-progress.is-minimized .walk-progress__top {
 .step-body--with-bar:has(.sticky-bar--stack) {
   padding-bottom: 148px;
 }
+
+/* ---------- Editor: customer-card app ---------- */
+
+.card-app {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 14px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-soft);
+}
+
+.card-app__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.card-app__toggle input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  accent-color: var(--forest);
+  cursor: pointer;
+}
+
+.card-app__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card-app__copy strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-app__copy small {
+  margin-top: 2px;
+  font-size: 0.864rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.card-app__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--forest-soft);
+  color: var(--forest-ink);
+  font-size: 0.94rem;
+}
+
+.card-app__chosen-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-app__chosen .text-button {
+  font-size: 0.9rem;
+}
+
+/* Chooser dialog behind the tickbox */
+
+.card-app-dialog__note {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.card-app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  max-height: min(52vh, 420px);
+  margin-bottom: 4px;
+  overflow-y: auto;
+}
+
+.card-app-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.card-app-option:hover {
+  border-color: var(--forest-ink);
+  background: var(--forest-soft);
+}
+
+.card-app-option.is-active {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+  color: var(--forest-ink);
+}
+
+.card-app-option__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Step 3: customer-card button on a finished list ---------- */
+
+.walk-card-button {
+  width: 100%;
+  min-height: 48px;
+}
+
+.walk-panel.is-minimized .walk-card-button {
+  margin-top: 10px;
+}
+
+/* Dialog that asks about the customer card when the last item is ticked */
+.card-app-prompt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  margin-bottom: 4px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--forest-soft);
+  color: var(--forest-ink);
+  font-size: 1.05rem;
+}
+
+.card-app-prompt strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-app-prompt__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--forest-ink);
+}
+
+/* Button on the start page that opens the customer-card app launcher */
+.card-app-launcher {
+  margin-top: 4px;
+}
+
+.card-app-option--launch > svg:last-child {
+  flex-shrink: 0;
+  color: var(--muted);
+}

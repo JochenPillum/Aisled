@@ -32,4 +32,26 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Customer-card apps (src/lib/cardApps.ts). Android 11+ only shows apps
+         declared here to the package manager, which CardAppPlugin asks before
+         listing and opening them. Keep in step with CARD_APPS in cardApps.ts;
+         tests/cardApps.test.ts checks the two lists match. -->
+    <queries>
+        <package android:name="de.payback.client.android" />
+        <package android:name="com.kaufland.Kaufland" />
+        <package android:name="com.lidl.eci.lidlplus" />
+        <package android:name="de.rewe.app.mobile" />
+        <package android:name="de.dm.meindm.android" />
+        <package android:name="de.rossmann.app.android" />
+        <package android:name="de.apptiv.business.android.aldi_de" />
+        <package android:name="de.edeka.genuss" />
+        <package android:name="com.valuephone.vpnetto" />
+        <package android:name="de.penny.app" />
+        <package android:name="de.aldiNord.android" />
+        <package android:name="at.helloagain.muellerde" />
+        <package android:name="de.online.norma" />
+        <package android:name="de.globus.meinglobus" />
+        <package android:name="de.bela.mobile.familago" />
+    </queries>
 </manifest>
