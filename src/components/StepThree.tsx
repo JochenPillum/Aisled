@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { cardAppByPackage } from "../lib/cardApps";
 import { CardAppPromptDialog } from "./CardAppDialog";
+<<<<<<< HEAD
 import { QuickAdd, type QuickAddItem } from "./QuickAdd";
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 import {
   displaySectionName,
   formatQuantity,
@@ -51,9 +54,14 @@ interface StepThreeProps {
   onEdit: (layoutId: string, listId: string, item: Item) => void;
   onClearChecked: (layoutId: string, listId: string) => void;
   onClearAll: (layoutId: string, listId: string) => void;
+<<<<<<< HEAD
   /** Adds the items from the inline quick-add box to this list. */
   onQuickAdd: (layoutId: string, listId: string, items: QuickAddItem[]) => void;
   /** Finished list: opens the store's customer-card app. */
+=======
+  onAddMore: (layoutId: string, listId: string) => void;
+  /** Finished list: opens the store's customer-card app (Android app only). */
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   onOpenCardApp: (packageName: string) => void;
   /** Empty state: "Write my list" opens the Items step for the active store. */
   onWrite: () => void;
@@ -73,7 +81,11 @@ interface WalkPanelProps {
   onEdit: (layoutId: string, listId: string, item: Item) => void;
   onClearChecked: (layoutId: string, listId: string) => void;
   onClearAll: (layoutId: string, listId: string) => void;
+<<<<<<< HEAD
   onQuickAdd: (layoutId: string, listId: string, items: QuickAddItem[]) => void;
+=======
+  onAddMore: (layoutId: string, listId: string) => void;
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   onOpenCardApp: (packageName: string) => void;
 }
 
@@ -87,7 +99,11 @@ function WalkPanel({
   onEdit,
   onClearChecked,
   onClearAll,
+<<<<<<< HEAD
   onQuickAdd,
+=======
+  onAddMore,
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   onOpenCardApp,
 }: WalkPanelProps) {
   const { lang, tr } = useI18n();
@@ -387,7 +403,11 @@ export function StepThree({
   onEdit,
   onClearChecked,
   onClearAll,
+<<<<<<< HEAD
   onQuickAdd,
+=======
+  onAddMore,
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   onOpenCardApp,
   onWrite,
   onEditRoute,
@@ -469,7 +489,11 @@ export function StepThree({
             onEdit={onEdit}
             onClearChecked={onClearChecked}
             onClearAll={onClearAll}
+<<<<<<< HEAD
             onQuickAdd={onQuickAdd}
+=======
+            onAddMore={onAddMore}
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
             onOpenCardApp={onOpenCardApp}
           />
         ))}

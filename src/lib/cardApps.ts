@@ -7,6 +7,7 @@ export interface CardApp {
   name: string;
   /** Android package name; also what is saved on the store's layout. */
   packageName: string;
+<<<<<<< HEAD
   /**
    * Custom URL scheme that opens the app on a phone (e.g. `pbmobil://feed`),
    * used by the browser version on Android (wrapped in an `intent:` link) and
@@ -16,6 +17,8 @@ export interface CardApp {
    * package name on Android, but cannot be tried on iOS.
    */
   deeplinkUrl?: string;
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 }
 
 /**
@@ -29,8 +32,12 @@ export interface CardApp {
  * package here has a <package> entry there.
  */
 export const CARD_APPS: readonly CardApp[] = [
+<<<<<<< HEAD
   // Deep link taken from payback.de (appDeeplink field) — opens the app's home tab.
   { name: "Payback", packageName: "de.payback.client.android", deeplinkUrl: "pbmobil://feed" },
+=======
+  { name: "Payback", packageName: "de.payback.client.android" },
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   { name: "Kaufland", packageName: "com.kaufland.Kaufland" },
   { name: "Lidl Plus", packageName: "com.lidl.eci.lidlplus" },
   { name: "REWE", packageName: "de.rewe.app.mobile" },
@@ -45,12 +52,15 @@ export const CARD_APPS: readonly CardApp[] = [
   { name: "NORMA", packageName: "de.online.norma" },
   { name: "Globus", packageName: "de.globus.meinglobus" },
   { name: "famila", packageName: "de.bela.mobile.familago" },
+<<<<<<< HEAD
   { name: "HIT", packageName: "de.hit.android.hitapp" },
   { name: "Marktkauf", packageName: "edeka.it.mobileb2c.app.marktkauf" },
   { name: "BUDNI", packageName: "de.budnikowsky.meinbudni" },
   { name: "denn's", packageName: "de.biomarkt.loyalty.android" },
   { name: "Wasgau", packageName: "de.wasgau.app" },
   { name: "Feneberg", packageName: "de.feneberg.feneberg" },
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 ];
 
 /** The catalog entry for a saved package name, or null when it isn't one of ours. */
@@ -105,6 +115,7 @@ export async function listAvailableCardApps(): Promise<CardApp[]> {
 
 export type OpenCardAppOutcome = "opened" | "unavailable" | "not-installed" | "failed";
 
+<<<<<<< HEAD
 /** The phone platform a browser tab runs on, judged by its user agent. */
 export type BrowserPlatform = "android" | "ios" | "other";
 
@@ -189,6 +200,8 @@ function tryOpenInBrowser(app: CardApp): Promise<OpenCardAppOutcome> {
   });
 }
 
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 function errorCode(error: unknown): string {
   if (error && typeof error === "object" && "code" in error) {
     const code = (error as { code?: unknown }).code;
@@ -198,6 +211,7 @@ function errorCode(error: unknown): string {
 }
 
 /**
+<<<<<<< HEAD
  * Opens a customer-card app. Inside the Android app the CardApp plugin starts
  * the package's launch intent. In a browser tab it tries the platform's
  * deep link / `intent:` URL (see `browserLaunchUrl`), which only phones can
@@ -219,4 +233,18 @@ export async function openCardApp(packageName: string): Promise<OpenCardAppOutco
   const app = cardAppByPackage(packageName);
   if (!app) return "unavailable";
   return tryOpenInBrowser(app);
+=======
+ * Opens a customer-card app. Only the Android app can do this (the CardApp
+ * plugin starts the package's launch intent); a browser tab reports
+ * "unavailable" so the app can explain where the button works.
+ */
+export async function openCardApp(packageName: string): Promise<OpenCardAppOutcome> {
+  if (!isNativeApp()) return "unavailable";
+  try {
+    const result = await getCardAppPlugin().open({ packageName });
+    return result?.opened ? "opened" : "failed";
+  } catch (error) {
+    return errorCode(error) === "NOT_INSTALLED" ? "not-installed" : "failed";
+  }
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 }

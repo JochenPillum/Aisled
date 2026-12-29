@@ -8,6 +8,7 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 
 ## English
 
+<<<<<<< HEAD
 ### [1.05] — 2026-12-29 — Neon wave & a day/night toggle that remembers
 
 #### Added
@@ -26,10 +27,13 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 - The glow effects are pure CSS and were checked in the built bundle and the browser preview with the automated tests, but not yet by eye on a real phone.
 - Still Android only, still debug-signed; all features from 1.04-beta and earlier are unchanged.
 
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 ### [1.04-beta] — 2026-12-27 — customer-card apps
 
 #### Added
 
+<<<<<<< HEAD
 - **Five new themes with matching stop colours:** Settings → Theme now offers eight looks — the standard **Light**, **Dark** and **OLED black**, plus **Garden** (fresh green light), **Terracotta** (warm clay light), **Harbor** (cool coastal light), **Midnight** (navy dark) and **Espresso** (warm coffee dark). Each themed look brings its own palette for every stop, including the Unsorted bucket: 38 categories with chip and text colours tuned to the theme (each chip clears 4.5:1 contrast, and dark looks use deep jewel tones with light text). Colour-blind mode keeps its colour-safe palette in every theme, custom stop colours still win, and the theme grid in Settings is now two columns with a two-tone swatch per theme. The header sun/moon button still flips between light and dark (every other look returns to light).
 - **Hundreds more groceries in the item dictionary (English + German):** about 1,760 new terms across all 25 aisles — more fish, cuts of meat and seafood (`chicken breast`, `Putenfilet`, `Seelachs`), vegetables and fruit (`Brussels sprouts`, `Spaghettikürbis`, `blood orange`), dairy alternatives (`Haferdrink`, `Greek yogurt`), breads and pastries (`rye bread`, `Zimtschnecke`), spices, oils and sauces (`smoked paprika`, `Kokosöl`, `Teriyakisauce`), drinks (`cold brew`, `Mezzomix`), snacks (`Trail mix`, `gebrannte Mandeln`), plus household, drugstore, health, baby, photo, toy, stationery, protein and promotion terms. Phrase fixes (e.g. `sweet potato`, `baby corn`, `lemon sole`, `soda bread`, `duck egg`, `craft beer`, `beef jerky`, `frischer Rosmarin`) make everyday items win over a generic word from an earlier aisle.
 - **Customer-card app per store (Android):** at the end of the layout editor a new tick box, *Open a customer-card app when the list is finished*, opens a chooser with the supported loyalty apps installed on the device (Payback, Kaufland, Lidl Plus, REWE, Mein dm, Rossmann, ALDI SÜD, EDEKA, Netto, PENNY, ALDI Nord, Müller, NORMA, Globus, famila, HIT, Marktkauf, BUDNI, denn's, Wasgau, Feneberg). The chosen app is saved with the store (`cardApp` on the layout) and travels with cloud sync and backup files; unticking the box clears it.
@@ -39,6 +43,14 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 - **In the browser (Android and iOS):** the chooser and the start-page launcher list all supported apps and note that opening there tries each app's link. The finished-list button, the prompt and the launcher now try to open the app on phones: on Android through an `intent:` URL (the app's launch screen, or Payback's verified `pbmobil://feed` deep link), on iPhone and iPad through the app's custom link where one is known (currently only Payback). When the app doesn't open, a toast suggests opening it from the home screen or using the Aisled Android app.
 - **Adding items on the List step:** **Add more items** under a list now opens a small text box right there with the keyboard up and the same **1 item needs a stop** banner and stop chooser as the Items step. Enter adds the item to the list in walking order (Shift+Enter starts a new line) and leaves the box open and empty for the next one; **Done** closes it. The preview logic behind both steps is shared (`src/lib/itemsPreview.ts`, `src/components/ItemPreviewList.tsx`).
 - **Tests:** `tests/cardApps.test.ts` checks the app catalog, that the manifest declares exactly the same packages, the data validation (unknown package names are dropped from saved data, sync records and imports), backup copies and the browser launch URLs (Android `intent:` links, iOS only for apps with a known deep link). `tests/itemsPreview.test.ts` covers the shared preview rows. `tests/theme.test.ts` and `tests/groceries.test.ts` cover the eight themes, dark/light classification, the five themed stop palettes (all 38 stops, contrast at least 4.5:1, distinct chips) and a spread of the new English and German items. Suite: 396 tests in eleven files.
+=======
+- **Customer-card app per store (Android):** at the end of the layout editor a new tick box, *Open a customer-card app when the list is finished*, opens a chooser with the supported loyalty apps installed on the device (Payback, Kaufland, Lidl Plus, REWE, Mein dm, Rossmann, ALDI SÜD, EDEKA, Netto, PENNY, ALDI Nord, Müller, NORMA, Globus, famila). The chosen app is saved with the store (`cardApp` on the layout) and travels with cloud sync and backup files; unticking the box clears it.
+- **Finished-list button and prompt:** once every item of a list is ticked off, the finished list offers an **Open <App>** button — in the folded "Finished" line as well as in the open list. Ticking off the last open item also pops up a **Customer Card / Kundenkarte** dialog asking whether to open the chosen app now or not ("Not now").
+- **Launcher on the start page:** an **Open a customer-card app** button on the Your Store step lists every supported card app installed on the phone (in the browser: the full catalog, with the same note) and opens the tapped one — handy when you just want the loyalty app without starting a list.
+- **Android bridge:** new local Capacitor plugin `CardAppPlugin` (`installed` asks which of the supported packages are on the phone, `open` starts the app's launch intent). `AndroidManifest.xml` declares the 15 packages under `<queries>` so Android 11+ reports them; nothing is shared with the card app.
+- **In the browser:** the chooser and the start-page launcher list all supported apps and note that opening only works in the Android app; the finished-list button and the prompt explain this with a toast instead of failing silently.
+- **Tests:** `tests/cardApps.test.ts` checks the app catalog, that the manifest declares exactly the same packages, the data validation (unknown package names are dropped from saved data, sync records and imports) and backup copies. Suite: 297 tests in ten files.
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 
 #### Changed
 
@@ -131,6 +143,7 @@ Alle wichtigen Änderungen an Aisled stehen hier. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionsnummern
 folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
 
+<<<<<<< HEAD
 ### [1.05] — 2026-12-29 — Neonwelle & eine Hell/Dunkel-Umschaltung mit Gedächtnis
 
 #### Hinzugefügt
@@ -149,10 +162,13 @@ folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
 - Die Leuchteffekte sind reines CSS und wurden im gebauten Bundle und in der Browser-Vorschau mit den automatischen Tests geprüft, aber noch nicht mit eigenen Augen auf einem echten Handy.
 - Weiterhin nur Android, weiterhin mit Debug-Schlüssel signiert; alle Funktionen aus 1.04-beta und früher sind unverändert.
 
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 ### [1.04-beta] — 2026-12-27 — Kundenkarten-Apps
 
 #### Hinzugefügt
 
+<<<<<<< HEAD
 - **Fünf neue Designs mit passenden Stationsfarben:** Unter Einstellungen → Design gibt es jetzt acht Looks — die bisherigen **Hell**, **Dunkel** und **OLED-Schwarz** sowie **Garten** (frisches Grün, hell), **Terrakotta** (warmer Ton, hell), **Hafen** (kühle Küste, hell), **Mitternacht** (Navy, dunkel) und **Espresso** (warmes Kaffeebraun, dunkel). Jedes Design bringt eine eigene Farbpalette für jede Station mit, inklusive „Nicht zugeordnet“: 38 Kategorien mit Chip- und Textfarben, die zum Design passen (jeder Chip erreicht 4,5:1 Kontrast, dunkle Looks nutzen tiefe Juwelentöne mit heller Schrift). Der Farbenblind-Modus behält in jedem Design seine farbsichere Palette, eigene Stationsfarben gelten weiter, und die Design-Auswahl in den Einstellungen ist jetzt zweispaltig mit zweifarbigem Farbtupfer pro Design. Die Sonne-/Mond-Schaltfläche oben wechselt weiter zwischen Hell und Dunkel (alle anderen Looks führen zurück zu Hell).
 - **Hunderte weitere Lebensmittel im Artikel-Wörterbuch (Deutsch + Englisch):** rund 1.760 neue Begriffe in allen 25 Gängen — mehr Fisch, Fleischstücke und Meeresfrüchte (`Putenfilet`, `Seelachs`, `chicken breast`), Gemüse und Obst (`Spaghettikürbis`, `Spitzkohl`, `blood orange`), Milchalternativen (`Haferdrink`, `Greek yogurt`), Brote und Gebäck (`Zimtschnecke`, `rye bread`), Gewürze, Öle und Saucen (`Kokosöl`, `Teriyakisauce`, `smoked paprika`), Getränke (`Mezzomix`, `cold brew`), Snacks (`gebrannte Mandeln`, `Trail mix`) sowie Begriffe für Haushalt, Drogerie, Gesundheit, Baby, Foto, Spielwaren, Schreibwaren, Eiweißprodukte und Aktionsware. Phrasen-Korrekturen (z. B. `süßkartoffel`, `baby corn`, `lemon sole`, `soda bread`, `duck egg`, `craft beer`, `beef jerky`, `frischer rosmarin`) sorgen dafür, dass Alltagsartikel nicht mehr in einem früheren Gang mit allgemeinem Stichwort landen.
 - **Kundenkarten-App pro Laden (Android):** Am Ende des Layout-Editors gibt es ein neues Kästchen *Kundenkarten-App öffnen, wenn die Liste fertig ist*. Beim Abhaken öffnet sich eine Auswahl mit den unterstützten Kundenkarten-Apps, die auf dem Gerät installiert sind (Payback, Kaufland, Lidl Plus, REWE, Mein dm, Rossmann, ALDI SÜD, EDEKA, Netto, PENNY, ALDI Nord, Müller, NORMA, Globus, famila, HIT, Marktkauf, BUDNI, denn's, Wasgau, Feneberg). Die gewählte App wird beim Laden gespeichert (`cardApp` am Layout) und wandert mit Cloud-Sync und Backup-Dateien mit; Abwählen des Kästchens löscht die Auswahl.
@@ -162,6 +178,14 @@ folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
 - **Im Browser (Android und iOS):** Auswahl und Launcher der Startseite zeigen alle unterstützten Apps und weisen darauf hin, dass das Öffnen dort den Link der jeweiligen App versucht. Button auf der fertigen Liste, Rückfrage und Launcher versuchen jetzt, die App auf Handys zu öffnen: auf Android über eine `intent:`-URL (Startbildschirm der App oder Paybacks geprüfter Deep-Link `pbmobil://feed`), auf iPhone und iPad über den eigenen Link der App, sofern einer bekannt ist (derzeit nur Payback). Öffnet sich die App nicht, schlägt ein Toast vor, sie über den Startbildschirm oder die Aisled-Android-App zu öffnen.
 - **Artikel in Schritt 3 hinzufügen:** **Weitere Artikel hinzufügen** unter einer Liste öffnet jetzt direkt dort ein kleines Textfeld mit aufgeklappter Tastatur und demselben Hinweis **1 Artikel braucht eine Station** samt Stationsauswahl wie in Schritt 2. Die Eingabetaste fügt den Artikel in Laufrichtung zur Liste hinzu (Umschalt+Eingabe beginnt eine neue Zeile) und lässt das Feld leer für den nächsten offen; **Fertig** schließt es. Die Vorschau-Logik beider Schritte ist gemeinsam (`src/lib/itemsPreview.ts`, `src/components/ItemPreviewList.tsx`).
 - **Tests:** `tests/cardApps.test.ts` prüft den App-Katalog, dass das Manifest exakt dieselben Pakete deklariert, die Datenprüfung (unbekannte Paketnamen werden aus gespeicherten Daten, Sync-Datensätzen und Importen entfernt), die Backup-Kopien sowie die Browser-Start-URLs (Android-`intent:`-Links, iOS nur für Apps mit bekanntem Deep-Link). `tests/itemsPreview.test.ts` deckt die gemeinsamen Vorschau-Zeilen ab. `tests/theme.test.ts` und `tests/groceries.test.ts` prüfen die acht Designs, die Einordnung hell/dunkel, die fünf Design-Paletten (alle 38 Stationen, Kontrast mindestens 4,5:1, unterschiedliche Chips) und eine Auswahl der neuen englischen und deutschen Artikel. Gesamt: 396 Tests in elf Dateien.
+=======
+- **Kundenkarten-App pro Laden (Android):** Am Ende des Layout-Editors gibt es ein neues Kästchen *Kundenkarten-App öffnen, wenn die Liste fertig ist*. Beim Abhaken öffnet sich eine Auswahl mit den unterstützten Kundenkarten-Apps, die auf dem Gerät installiert sind (Payback, Kaufland, Lidl Plus, REWE, Mein dm, Rossmann, ALDI SÜD, EDEKA, Netto, PENNY, ALDI Nord, Müller, NORMA, Globus, famila). Die gewählte App wird beim Laden gespeichert (`cardApp` am Layout) und wandert mit Cloud-Sync und Backup-Dateien mit; Abwählen des Kästchens löscht die Auswahl.
+- **Button auf der fertigen Liste und Rückfrage:** Sobald alle Artikel einer Liste abgehakt sind, bietet die fertige Liste einen Button **<App> öffnen** — sowohl in der eingeklappten „Fertig“-Zeile als auch in der aufgeklappten Liste. Beim Abhaken des letzten offenen Artikels erscheint außerdem ein Dialog **Kundenkarte / Customer Card** mit der Frage, ob die gewählte App jetzt geöffnet werden soll oder nicht („Nicht jetzt“).
+- **Launcher auf der Startseite:** Ein Button **Kundenkarten-App öffnen** in Schritt „Dein Laden“ listet alle installierten unterstützten Kundenkarten-Apps (im Browser: der ganze Katalog mit demselben Hinweis) und öffnet die angetippte – praktisch, wenn du nur schnell die Kundenkarten-App brauchst, ohne eine Liste anzulegen.
+- **Android-Brücke:** neues lokales Capacitor-Plugin `CardAppPlugin` (`installed` fragt ab, welche der unterstützten Pakete auf dem Handy installiert sind, `open` startet den Start-Intent der App). `AndroidManifest.xml` deklariert die 15 Pakete unter `<queries>`, damit Android 11+ sie meldet; mit der Kundenkarten-App werden keine Daten geteilt.
+- **Im Browser:** Auswahl und Launcher der Startseite zeigen alle unterstützten Apps und weisen darauf hin, dass das Öffnen nur in der Android-App funktioniert; Button auf der fertigen Liste und Rückfrage erklären das per Toast, statt stillschweigend zu scheitern.
+- **Tests:** `tests/cardApps.test.ts` prüft den App-Katalog, dass das Manifest exakt dieselben Pakete deklariert, die Datenprüfung (unbekannte Paketnamen werden aus gespeicherten Daten, Sync-Datensätzen und Importen entfernt) und die Backup-Kopien. Gesamt: 297 Tests in zehn Dateien.
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 
 #### Geändert
 

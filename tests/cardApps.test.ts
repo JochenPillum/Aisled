@@ -3,8 +3,11 @@ import { describe, expect, test } from "vite-plus/test";
 import manifestXml from "../mobile/android/app/src/main/AndroidManifest.xml?raw";
 import {
   CARD_APPS,
+<<<<<<< HEAD
   browserLaunchUrl,
   browserPlatform,
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   cardAppByPackage,
   listAvailableCardApps,
   normalizeCardApp,
@@ -42,13 +45,18 @@ function dataWithCardApp(): AppData {
 
 describe("customer-card app catalog", () => {
   test("lists the supported stores with unique package names", () => {
+<<<<<<< HEAD
     expect(CARD_APPS.length).toBe(21);
+=======
+    expect(CARD_APPS.length).toBe(15);
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
     const packages = CARD_APPS.map((app) => app.packageName);
     expect(new Set(packages).size).toBe(packages.length);
     expect(packages).toContain("de.payback.client.android");
     expect(packages).toContain("com.kaufland.Kaufland");
     expect(packages).toContain("de.aldiNord.android");
     expect(packages).toContain("at.helloagain.muellerde");
+<<<<<<< HEAD
     // Added after a store check: only apps with a verified package name.
     expect(packages).toContain("de.hit.android.hitapp");
     expect(packages).toContain("edeka.it.mobileb2c.app.marktkauf");
@@ -56,6 +64,8 @@ describe("customer-card app catalog", () => {
     expect(packages).toContain("de.biomarkt.loyalty.android");
     expect(packages).toContain("de.wasgau.app");
     expect(packages).toContain("de.feneberg.feneberg");
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   });
 
   test("the Android manifest declares exactly the same packages", () => {
@@ -82,6 +92,7 @@ describe("customer-card app catalog", () => {
   });
 });
 
+<<<<<<< HEAD
 describe("opening a card app from a browser tab", () => {
   const androidAgent =
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36";
@@ -128,6 +139,8 @@ describe("opening a card app from a browser tab", () => {
   });
 });
 
+=======
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 describe("customer-card app on a layout", () => {
   test("a new layout starts without a card app", () => {
     expect(createLayout("REWE").cardApp).toBeNull();

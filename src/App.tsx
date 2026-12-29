@@ -579,12 +579,16 @@ export default function App() {
     }
   }
 
+<<<<<<< HEAD
   /**
    * Finished-list button: opens the store's customer-card app. The Android app
    * starts it through the CardApp plugin; a browser tab tries the app's deep
    * link (Android `intent:` URL or iOS custom scheme), which only works on a
    * phone and only for apps whose link is known.
    */
+=======
+  /** Finished-list button: opens the store's customer-card app (Android app only). */
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   async function handleOpenCardApp(packageName: string) {
     const name = cardAppByPackage(packageName)?.name ?? tr("Customer-card app", "Kundenkarten-App");
     const outcome = await openCardApp(packageName);
@@ -592,8 +596,13 @@ export default function App() {
     if (outcome === "unavailable") {
       showToast(
         tr(
+<<<<<<< HEAD
           `${name} could not be opened from the browser here. Open the app from your home screen, or use the Aisled Android app.`,
           `${name} konnte hier im Browser nicht geöffnet werden. Öffne die App über deinen Startbildschirm oder nutze die Aisled-Android-App.`,
+=======
+          `${name} can only be opened in the Aisled Android app.`,
+          `${name} lässt sich nur in der Aisled-Android-App öffnen.`,
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
         ),
       );
     } else if (outcome === "not-installed") {
@@ -604,12 +613,16 @@ export default function App() {
         ),
       );
     } else {
+<<<<<<< HEAD
       showToast(
         tr(
           `${name} could not be opened. Make sure the app is installed, or open it from your home screen.`,
           `${name} konnte nicht geöffnet werden. Prüfe, ob die App installiert ist, oder öffne sie über deinen Startbildschirm.`,
         ),
       );
+=======
+      showToast(tr(`${name} could not be opened.`, `${name} konnte nicht geöffnet werden.`));
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
     }
   }
 
@@ -1408,6 +1421,9 @@ export default function App() {
             // the keyboard comes up right on this step. "Write my list" (empty
             // state) still opens the Items step.
             onQuickAdd={handleQuickAdd}
+            onOpenCardApp={(packageName) => {
+              void handleOpenCardApp(packageName);
+            }}
             onOpenCardApp={(packageName) => {
               void handleOpenCardApp(packageName);
             }}

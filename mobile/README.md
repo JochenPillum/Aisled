@@ -9,7 +9,11 @@ web app in the root folder is unchanged and does not know this folder exists.
 |---|---|
 | App name | **Aisled** |
 | App ID | `app.aisled.mobile` |
+<<<<<<< HEAD
 | Version | `1.05` (versionCode 6) |
+=======
+| Version | `1.04-beta` (versionCode 5) |
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 | Android | minSdk 26 (Android 8.0), target/compile SDK 37 |
 | Network | only for optional cloud sync (off by default) to the WebDAV/S3 storage you configure — otherwise the whole app, fonts and your saved list live on the device |
 
@@ -20,7 +24,11 @@ mobile/
   assets/                 brand source images (icon, adaptive layers, splash light/dark)
   www/                    generated: copy of ../dist (the web bundle that gets packaged)
   android/                Android Studio / Gradle project
+<<<<<<< HEAD
   builds/                 build output: aisled-debug.apk (v1.05), aisled-release.apk, aisled-release.aab
+=======
+  builds/                 build output: aisled-debug.apk (v1.04-beta), aisled-release.apk, aisled-release.aab
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   tools/
     sync-mobile-web.mjs   copies ../dist → www (checks relative asset paths)
     make-assets.mjs       draws assets/*.png with sharp
@@ -46,12 +54,21 @@ copies it into `android/.../assets/public` and updates the native plugin lists.
 ### Ready-made APK
 
 GitHub release: the [latest release](../../../releases/latest) carries
+<<<<<<< HEAD
 `aisled-1.05.apk` (same build as `builds/aisled-debug.apk`), named
 `aisled-<version>.apk` for each version.
 
 `builds/aisled-debug.apk` is a debug-signed, installable build of the current
 web app (version 1.05). GitHub release assets are named `aisled-<version>.apk`
 (for example `aisled-1.05.apk`). Copy it to a phone and open it (allow
+=======
+`aisled-1.04-beta.apk` (same build as `builds/aisled-debug.apk`), named
+`aisled-<version>.apk` for each version.
+
+`builds/aisled-debug.apk` is a debug-signed, installable build of the current
+web app (version 1.04-beta). GitHub release assets are named `aisled-<version>.apk`
+(for example `aisled-1.04-beta.apk`). Copy it to a phone and open it (allow
+>>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
 "install unknown apps"), or:
 
 ```sh
