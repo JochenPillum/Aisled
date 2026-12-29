@@ -18,6 +18,7 @@ aisled-server
 # Upload temp folders (never commit these)
 .pdtmp*/
 source/
+aisled-github
 
 # Editor directories and files
 .vscode/*

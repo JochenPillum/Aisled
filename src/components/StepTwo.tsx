@@ -1,15 +1,9 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, ListPlus, Sparkles } from "lucide-react";
-import {
-  sectionColors,
-  displaySectionName,
-  formatQuantity,
-  matchItemToSection,
-  parseListInput,
-  type Section,
-} from "../lib/groceries";
+import { parseListInput, type Section } from "../lib/groceries";
+import { buildItemPreview } from "../lib/itemsPreview";
 import { useI18n } from "../lib/i18n";
-import { useSettings } from "../lib/settings";
+import { ItemPreviewList } from "./ItemPreviewList";
 
 export interface ParsedItem {
   name: string;
@@ -45,12 +39,6 @@ type NoteError =
   | { kind: "noStops" }
   | { kind: "choose"; unknown: number; ambiguous: number };
 
-/** A stop the shopper can pick for an item, with its 1-based place on the walk. */
-interface Candidate {
-  section: Section;
-  position: number;
-}
-
 export function StepTwo({
   sections,
   existingCount,
@@ -66,41 +54,13 @@ export function StepTwo({
   onSubmit,
   onAddList,
 }: StepTwoProps) {
-  const { lang, tr } = useI18n();
-  const { prefs } = useSettings();
-  const colorblind = prefs.colorblind;
+  const { tr } = useI18n();
   const [error, setError] = useState<NoteError | null>(null);
 
   const parsed = useMemo(() => parseListInput(draft), [draft]);
 
   const preview = useMemo(
-    () =>
-      parsed.map((entry, index) => {
-        const key = `${index}-${entry.name}`;
-        const chosenId = assigned[key];
-        const chosen = chosenId ? sections.find((section) => section.id === chosenId) ?? null : null;
-        const match = matchItemToSection(entry.name, sections);
-        const automatic =
-          match.status === "unique" && match.sectionId
-            ? sections.find((candidate) => candidate.id === match.sectionId) ?? null
-            : null;
-        // When the category has several stops, list them all so the shopper can
-        // say which one the item is meant for; the item waits until they do.
-        const candidates: Candidate[] =
-          match.status === "ambiguous"
-            ? sections.flatMap((section, position) =>
-                match.candidateIds.includes(section.id) ? [{ section, position }] : [],
-              )
-            : [];
-        return {
-          key,
-          ...entry,
-          section: chosen ?? automatic,
-          /** No match yet and several stops of the category exist. */
-          ambiguous: !chosen && match.status === "ambiguous",
-          candidates,
-        };
-      }),
+    () => buildItemPreview(parsed, sections, assigned),
     [parsed, sections, assigned],
   );
 
@@ -338,77 +298,7 @@ export function StepTwo({
               </div>
             )}
 
-            <ul className="parse-list">
-              {preview.map((entry) => {
-                const colors = entry.section
-                  ? sectionColors(entry.section.type, colorblind, false, entry.section.color)
-                  : null;
-                if (!entry.section) {
-                  // Two reasons to ask: the item fits several stops of the same
-                  // category, or it is unknown and needs any stop picked.
-                  const picker = entry.ambiguous ? (
-                    <label className="conflict-picker">
-                      <span className="sr-only">
-                        {tr(`Which stop for ${entry.name}`, `Welche Station für ${entry.name}`)}
-                      </span>
-                      <select
-                        className="parse-row__select"
-                        value=""
-                        onChange={(event) => handleAssign(entry.key, event.target.value)}
-                      >
-                        <option value="">{tr("Which one?…", "Welche davon?…")}</option>
-                        {entry.candidates.map(({ section, position }) => (
-                          <option key={section.id} value={section.id}>
-                            {position + 1}. {displaySectionName(section, lang)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : sections.length > 0 ? (
-                    <label className="conflict-picker">
-                      <span className="sr-only">
-                        {tr(`Stop for ${entry.name}`, `Station für ${entry.name}`)}
-                      </span>
-                      <select
-                        className="parse-row__select"
-                        value=""
-                        onChange={(event) => handleAssign(entry.key, event.target.value)}
-                      >
-                        <option value="">{tr("Choose a stop…", "Station wählen…")}</option>
-                        {sections.map((section, position) => (
-                          <option key={section.id} value={section.id}>
-                            {position + 1}. {displaySectionName(section, lang)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : (
-                    <span className="parse-row__section conflict-badge">
-                      {tr("No stops yet", "Noch keine Stationen")}
-                    </span>
-                  );
-                  return (
-                    <li key={entry.key} className="parse-row parse-row--conflict">
-                      <span className="parse-row__qty">{formatQuantity(entry.quantity)}</span>
-                      <span className="parse-row__name">{entry.name}</span>
-                      {picker}
-                    </li>
-                  );
-                }
-                return (
-                  <li key={entry.key} className="parse-row">
-                    <span className="parse-row__qty">{formatQuantity(entry.quantity)}</span>
-                    <span className="parse-row__name">{entry.name}</span>
-                    <span
-                      className="parse-row__section"
-                      style={{ backgroundColor: colors!.color, color: colors!.ink }}
-                    >
-                      {displaySectionName(entry.section, lang)}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <ItemPreviewList preview={preview} sections={sections} onAssign={handleAssign} />
             {sections.length === 0 && (
               <button type="button" className="text-button conflict-layout-link" onClick={onOpenLayout}>
                 {tr("Open layout step", "Zum Layout-Schritt")}

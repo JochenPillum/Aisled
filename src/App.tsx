@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Moon, Settings, Sun } from "lucide-react";
 import { ExportDialog, ImportDialog } from "./components/BackupDialogs";
 import { ConfirmDialog, Dialog, ItemEditDialog, Toast, type ToastData } from "./components/Dialogs";
@@ -9,6 +9,7 @@ import { SyncDialog, type ConnectRequest, type ConnectResult } from "./component
 import { ShareSheet } from "./components/ShareSheet";
 import { StepOne } from "./components/StepOne";
 import { StepThree, type StepThreePanel } from "./components/StepThree";
+import type { QuickAddItem } from "./components/QuickAdd";
 import { StepTwo, type ParsedItem } from "./components/StepTwo";
 import {
   applyColours,
@@ -56,6 +57,7 @@ import {
   type ShoppingList,
   type StoreType,
 } from "./lib/groceries";
+import { cardAppByPackage, openCardApp } from "./lib/cardApps";
 import { I18nContext, LANG_KEY } from "./lib/i18n";
 import {
   defaultVisitOrder,
@@ -97,9 +99,12 @@ import {
   THEME_KEY,
   isDarkTheme,
   loadStoredTheme,
+  loadStoredThemeMemory,
+  rememberTheme,
   toggleTheme,
   type Theme,
 } from "./lib/theme";
+import { useLocalStorage } from "./lib/useLocalStorage";
 
 /**
  * 1 = layout step (choose a layout by name; the editor opens from Edit layout),
@@ -176,9 +181,55 @@ function loadStoredStep(): Step {
   return 1;
 }
 
+/** The starting step: reopen a saved list, otherwise start at the layout step. */
+function loadInitialStep(): Step {
+  return loadStoredData() ? loadStoredStep() : 1;
+}
+
+/** localStorage writers for useLocalStorage (module-level, so the hook's effect is stable). */
+function writeStoredData(data: AppData | null): string | null {
+  return data ? JSON.stringify(data) : null;
+}
+
+function writeStoredStep(step: Step): string {
+  return String(step);
+}
+
+function writeStoredLang(lang: Lang): string {
+  return lang;
+}
+
+function writeStoredTheme(theme: Theme): string {
+  return theme;
+}
+
+function writeStoredItemsDraft(draft: ItemsDraft): string | null {
+  return isEmptyItemsDraft(draft) ? null : JSON.stringify(draft);
+}
+
+/** Looks up a list by its store and list id in the given app data. */
+function findList(
+  data: AppData,
+  layoutId: string,
+  listId: string,
+): { layout: SavedLayout; list: ShoppingList } | null {
+  const layout = data.layouts.find((candidate) => candidate.id === layoutId);
+  const list = layout?.lists.find((candidate) => candidate.id === listId);
+  return layout && list ? { layout, list } : null;
+}
+
+/** True when there is at least one parsed line and every line has a stop of this store. */
+function allPlaced(parsed: ParsedItem[], layout: SavedLayout): boolean {
+  if (parsed.length === 0) return false;
+  const known = new Set(layout.sections.map((section) => section.id));
+  return parsed.every(
+    (entry) => entry.sectionId !== null && entry.sectionId !== "" && known.has(entry.sectionId),
+  );
+}
+
 export default function App() {
-  const [data, setData] = useState<AppData | null>(() => loadStoredData());
-  const [step, setStep] = useState<Step>(() => (loadStoredData() ? loadStoredStep() : 1));
+  const [data, setData] = useLocalStorage<AppData | null>(STORAGE_KEY, loadStoredData, writeStoredData);
+  const [step, setStep] = useLocalStorage<Step>(STEP_KEY, loadInitialStep, writeStoredStep);
   // Which list's item is open in the edit dialog (items live in any store's list now).
   const [editingRef, setEditingRef] = useState<{ layoutId: string; listId: string; itemId: string } | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ section: Section; count: number } | null>(null);
@@ -186,16 +237,20 @@ export default function App() {
   const [shareOpen, setShareOpen] = useState(false);
   const [clearAllOpen, setClearAllOpen] = useState<{ layoutId: string; listId: string } | null>(null);
   // Picked stores (multiple choice) and their visiting order.
-  const [trip, setTrip] = useState<TripState>(() => loadStoredTrip());
+  const [trip, setTrip] = useLocalStorage<TripState>(TRIP_KEY, loadStoredTrip, serializeTrip);
   const [pendingNewItems, setPendingNewItems] = useState<ParsedItem[] | null>(null);
   // A readable backup waiting in the "What should be imported?" dialog.
   const [pendingImport, setPendingImport] = useState<ParsedBackup | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [importError, setImportError] = useState<ImportProblem | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
-  const [lang, setLang] = useState<Lang>(() => loadStoredLang());
-  const [theme, setTheme] = useState<Theme>(() => loadStoredTheme());
-  const [prefs, setPrefs] = useState<Preferences>(() => loadStoredPreferences());
+  const [lang, setLang] = useLocalStorage<Lang>(LANG_KEY, loadStoredLang, writeStoredLang);
+  const [theme, setTheme] = useLocalStorage<Theme>(THEME_KEY, loadStoredTheme, writeStoredTheme);
+  const [prefs, setPrefs] = useLocalStorage<Preferences>(
+    SETTINGS_KEY,
+    loadStoredPreferences,
+    serializePreferences,
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Cloud sync (selfstore): status shown as a pill, hydration and push.
   const [syncView, setSyncView] = useState<SyncView>(SYNC_UNAVAILABLE_VIEW);
@@ -204,67 +259,26 @@ export default function App() {
   const syncRef = useRef<SyncEngine | null>(null);
   // The unfinished note on the Items step. Kept here (and in localStorage) so
   // it survives switching steps and reloading until a list is created from it.
-  const [itemsDraft, setItemsDraft] = useState<ItemsDraft>(() => loadStoredItemsDraft());
-
-  const tr = (en: string, de: string) => (lang === "de" ? de : en);
-  const i18n = useMemo(
-    () => ({ lang, tr: (en: string, de: string) => (lang === "de" ? de : en) }),
-    [lang],
+  const [itemsDraft, setItemsDraft] = useLocalStorage<ItemsDraft>(
+    ITEMS_DRAFT_KEY,
+    loadStoredItemsDraft,
+    writeStoredItemsDraft,
   );
 
-  useEffect(() => {
-    try {
-      if (data) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      else window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // The app still works for this visit if browser storage is unavailable.
-    }
-  }, [data]);
+  const tr = useCallback((en: string, de: string) => (lang === "de" ? de : en), [lang]);
+  const i18n = useMemo(() => ({ lang, tr }), [lang, tr]);
 
+  // The stored values above write themselves to localStorage; these effects
+  // only mirror the display choices onto the document.
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STEP_KEY, String(step));
-    } catch {
-      // Ignore unavailable storage.
-    }
-  }, [step]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(TRIP_KEY, serializeTrip(trip));
-    } catch {
-      // The picked stores last for this visit if storage is unavailable.
-    }
-  }, [trip]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(LANG_KEY, lang);
-    } catch {
-      // The language choice lasts for this visit if storage is unavailable.
-    }
     document.documentElement.lang = lang;
   }, [lang]);
-
-  useEffect(() => {
-    try {
-      if (isEmptyItemsDraft(itemsDraft)) window.localStorage.removeItem(ITEMS_DRAFT_KEY);
-      else window.localStorage.setItem(ITEMS_DRAFT_KEY, JSON.stringify(itemsDraft));
-    } catch {
-      // Storage unavailable: the note still lasts while the page stays open.
-    }
-  }, [itemsDraft]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", THEME_COLORS[theme]);
-    try {
-      window.localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // The theme lasts for this visit if storage is unavailable.
-    }
   }, [theme]);
 
   useEffect(() => {
@@ -273,11 +287,6 @@ export default function App() {
     else delete root.dataset.large;
     if (prefs.colorblind) root.dataset.colorblind = "true";
     else delete root.dataset.colorblind;
-    try {
-      window.localStorage.setItem(SETTINGS_KEY, serializePreferences(prefs));
-    } catch {
-      // The preferences last for this visit if storage is unavailable.
-    }
   }, [prefs]);
 
   const settingsValue = useMemo(
@@ -287,12 +296,19 @@ export default function App() {
       setPref: <K extends keyof Preferences>(key: K, value: boolean) =>
         setPrefs((previous) => (previous[key] === value ? previous : { ...previous, [key]: value })),
     }),
-    [prefs, theme],
+    [prefs, theme, setPrefs],
   );
 
-  /** Light <-> dark (or OLED black -> light). A chosen theme is remembered for next time. */
+  // Remember the last chosen light look and dark look, so the header toggle
+  // returns to them (e.g. Light -> Neon wave -> Light -> Neon wave).
+  useEffect(() => {
+    rememberTheme(theme);
+  }, [theme]);
+
+  /** Light <-> dark: switches to the last chosen look of the other kind. */
   function handleToggleTheme() {
-    setTheme(toggleTheme(theme));
+    const memory = loadStoredThemeMemory();
+    setTheme(toggleTheme(theme, memory.light, memory.dark));
   }
 
   useEffect(() => {
@@ -364,7 +380,7 @@ export default function App() {
       syncRef.current = null;
       engine.dispose();
     };
-  }, []);
+  }, [setData]);
 
   useEffect(() => {
     if (!syncReady) return;
@@ -481,9 +497,9 @@ export default function App() {
   function handleActivateList(layoutId: string, listId: string) {
     setData((previous) => {
       if (!previous) return previous;
-      const layout = previous.layouts.find((candidate) => candidate.id === layoutId);
-      if (!layout || !layout.lists.some((list) => list.id === listId)) return previous;
-      if (previous.activeLayoutId === layoutId && layout.activeListId === listId) return previous;
+      const target = findList(previous, layoutId, listId);
+      if (!target) return previous;
+      if (previous.activeLayoutId === layoutId && target.layout.activeListId === listId) return previous;
       return {
         ...previous,
         activeLayoutId: layoutId,
@@ -501,9 +517,8 @@ export default function App() {
   function updateList(layoutId: string, listId: string, updater: (list: ShoppingList) => ShoppingList) {
     setData((previous) => {
       if (!previous) return previous;
-      const layout = previous.layouts.find((candidate) => candidate.id === layoutId);
-      const list = layout?.lists.find((candidate) => candidate.id === listId);
-      if (!layout || !list) return previous;
+      const list = findList(previous, layoutId, listId)?.list;
+      if (!list) return previous;
       const next = updater(list);
       if (next === list) return previous;
       return {
@@ -541,6 +556,61 @@ export default function App() {
   /** Layout name is only editable inside the edit view (pen button). */
   function handleLayoutNameChange(name: string) {
     updateActiveLayout((layout) => ({ ...layout, name }));
+  }
+
+  /**
+   * Layout editor: saves (or clears) the customer-card app of the active
+   * store. The app opens from the button on the List step once a list of this
+   * store is finished.
+   */
+  function handleCardAppChange(packageName: string | null) {
+    const clean = cardAppByPackage(packageName)?.packageName ?? null;
+    updateActiveLayout((layout) =>
+      layout.cardApp === clean ? layout : { ...layout, cardApp: clean },
+    );
+    const app = cardAppByPackage(clean);
+    if (app) {
+      showToast(
+        tr(
+          `${app.name} opens from the List step once this store’s list is finished.`,
+          `${app.name} öffnet sich in Schritt 3, sobald die Liste dieses Ladens fertig ist.`,
+        ),
+      );
+    }
+  }
+
+  /**
+   * Finished-list button: opens the store's customer-card app. The Android app
+   * starts it through the CardApp plugin; a browser tab tries the app's deep
+   * link (Android `intent:` URL or iOS custom scheme), which only works on a
+   * phone and only for apps whose link is known.
+   */
+  async function handleOpenCardApp(packageName: string) {
+    const name = cardAppByPackage(packageName)?.name ?? tr("Customer-card app", "Kundenkarten-App");
+    const outcome = await openCardApp(packageName);
+    if (outcome === "opened") return;
+    if (outcome === "unavailable") {
+      showToast(
+        tr(
+          `${name} could not be opened from the browser here. Open the app from your home screen, or use the Aisled Android app.`,
+          `${name} konnte hier im Browser nicht geöffnet werden. Öffne die App über deinen Startbildschirm oder nutze die Aisled-Android-App.`,
+        ),
+      );
+    } else if (outcome === "not-installed") {
+      showToast(
+        tr(
+          `${name} is not installed on this device.`,
+          `${name} ist auf diesem Gerät nicht installiert.`,
+        ),
+      );
+    } else {
+      showToast(
+        tr(
+          `${name} could not be opened. Make sure the app is installed, or open it from your home screen.`,
+          `${name} konnte nicht geöffnet werden. Prüfe, ob die App installiert ist, oder öffne sie über deinen Startbildschirm.`,
+        ),
+      );
+    }
   }
 
   function handleRenameSection(sectionId: string, name: string) {
@@ -724,6 +794,13 @@ export default function App() {
     const hasLayouts = source !== null && chosenIds.length > 0;
     const wantsColours = selection.colours && parsed.colours.length > 0;
 
+    /** The chosen layouts, with colours if asked for, ready to become app data. */
+    function buildIncoming(): AppData {
+      let incoming = selectLayouts(source!, chosenIds);
+      if (wantsColours) incoming = applyColours(incoming, parsed.colours);
+      return prepareImportedData(incoming);
+    }
+
     if (!hasLayouts) {
       const coloursApplied = wantsColours && data !== null;
       if (coloursApplied && data) setData(applyColours(data, parsed.colours));
@@ -751,9 +828,7 @@ export default function App() {
 
     if (!data) {
       // Fresh start: the chosen layouts become the data.
-      let incoming = selectLayouts(source!, chosenIds);
-      if (wantsColours) incoming = applyColours(incoming, parsed.colours);
-      incoming = prepareImportedData(incoming);
+      const incoming = buildIncoming();
       setData(incoming);
       setStep(hasAnyItems(incoming) ? 3 : 1);
       showToast(
@@ -763,9 +838,7 @@ export default function App() {
     }
 
     if (mode === "replace") {
-      let incoming = selectLayouts(source!, chosenIds);
-      if (wantsColours) incoming = applyColours(incoming, parsed.colours);
-      incoming = prepareImportedData(incoming);
+      const incoming = buildIncoming();
       const previous = data;
       setData(incoming);
       setStep(hasAnyItems(incoming) ? 3 : 1);
@@ -846,9 +919,7 @@ export default function App() {
     if (!data) return;
     // The Items preview already makes the user pick a stop for every unknown
     // item; this guard keeps an incomplete list from being created otherwise.
-    if (parsed.length === 0 || parsed.some((entry) => !entry.sectionId)) return;
-    const known = new Set(activeLayout(data).sections.map((section) => section.id));
-    if (parsed.some((entry) => !entry.sectionId || !known.has(entry.sectionId))) return;
+    if (!allPlaced(parsed, activeLayout(data))) return;
 
     const added = itemsFromParsed(parsed);
 
@@ -869,10 +940,8 @@ export default function App() {
    */
   function handleAddList(parsed: ParsedItem[]) {
     if (!data) return;
-    if (parsed.length === 0 || parsed.some((entry) => !entry.sectionId)) return;
     const layout = activeLayout(data);
-    const known = new Set(layout.sections.map((section) => section.id));
-    if (parsed.some((entry) => !entry.sectionId || !known.has(entry.sectionId))) return;
+    if (!allPlaced(parsed, layout)) return;
 
     const added = itemsFromParsed(parsed);
     const list = makeList(nextListName(layout, tr("List", "Liste")), added);
@@ -892,6 +961,27 @@ export default function App() {
     );
   }
 
+  /**
+   * Quick-add on the List step: appends the items typed in the box under a
+   * list. They slot into the walk by their chosen stops like any other item.
+   */
+  function handleQuickAdd(layoutId: string, listId: string, parsed: QuickAddItem[]) {
+    if (!data || parsed.length === 0) return;
+    const found = findList(data, layoutId, listId);
+    // Every item must have a stop of this store; the box already enforces it.
+    if (!found || !allPlaced(parsed, found.layout)) return;
+    const added = itemsFromParsed(parsed);
+    updateList(layoutId, listId, (list) => ({ ...list, items: [...list.items, ...added] }));
+    showToast(
+      added.length === 1
+        ? tr("1 item added and sorted for your walk.", "1 Artikel hinzugefügt und für deinen Weg sortiert.")
+        : tr(
+            `${added.length} items added in walking order.`,
+            `${added.length} Artikel in Laufrichtung hinzugefügt.`,
+          ),
+    );
+  }
+
   function handlePendingNewItems(clearOld: boolean) {
     if (!pendingNewItems) return;
     if (clearOld) {
@@ -903,8 +993,7 @@ export default function App() {
 
   function handleRequestClearAll(layoutId: string, listId: string) {
     if (!data) return;
-    const layout = data.layouts.find((candidate) => candidate.id === layoutId);
-    const list = layout?.lists.find((candidate) => candidate.id === listId);
+    const list = findList(data, layoutId, listId)?.list;
     if (!list || list.items.length === 0) return;
     setClearAllOpen({ layoutId, listId });
   }
@@ -912,8 +1001,7 @@ export default function App() {
   function handleConfirmClearAll() {
     if (!data || !clearAllOpen) return;
     const { layoutId, listId } = clearAllOpen;
-    const layout = data.layouts.find((candidate) => candidate.id === layoutId);
-    const list = layout?.lists.find((candidate) => candidate.id === listId);
+    const list = findList(data, layoutId, listId)?.list;
     if (!list) {
       setClearAllOpen(null);
       return;
@@ -963,8 +1051,7 @@ export default function App() {
   function handleRemoveItem(itemId: string) {
     if (!data || !editingRef) return;
     const { layoutId, listId } = editingRef;
-    const layout = data.layouts.find((candidate) => candidate.id === layoutId);
-    const list = layout?.lists.find((candidate) => candidate.id === listId);
+    const list = findList(data, layoutId, listId)?.list;
     const item = list?.items.find((candidate) => candidate.id === itemId);
     if (!item) return;
 
@@ -984,8 +1071,7 @@ export default function App() {
 
   function handleClearChecked(layoutId: string, listId: string) {
     if (!data) return;
-    const layout = data.layouts.find((candidate) => candidate.id === layoutId);
-    const list = layout?.lists.find((candidate) => candidate.id === listId);
+    const list = findList(data, layoutId, listId)?.list;
     const removed = list ? list.items.filter((item) => item.checked) : [];
     if (removed.length === 0) return;
 
@@ -1068,10 +1154,9 @@ export default function App() {
   // The item open in the edit dialog, looked up in its own store and list.
   const editingTarget = editingRef && data
     ? (() => {
-        const layout = data.layouts.find((candidate) => candidate.id === editingRef.layoutId);
-        const list = layout?.lists.find((candidate) => candidate.id === editingRef.listId);
-        const item = list?.items.find((candidate) => candidate.id === editingRef.itemId) ?? null;
-        return item && layout ? { item, layout } : null;
+        const target = findList(data, editingRef.layoutId, editingRef.listId);
+        const item = target?.list.items.find((candidate) => candidate.id === editingRef.itemId) ?? null;
+        return target && item ? { item, layout: target.layout } : null;
       })()
     : null;
   const editingItem = editingTarget?.item ?? null;
@@ -1113,6 +1198,7 @@ export default function App() {
           name: listLabel(layout, list),
           sections: layout.sections,
           items: list.items,
+          cardApp: layout.cardApp ?? null,
         });
       }
     }
@@ -1146,12 +1232,11 @@ export default function App() {
   const stepTwoStores = pickedLayouts.map((layout) => ({ id: layout.id, name: layout.name }));
 
   // The list whose whole-list clear is being confirmed.
-  const clearAllInfo = clearAllOpen && data
-    ? (() => {
-        const layout = data.layouts.find((candidate) => candidate.id === clearAllOpen.layoutId);
-        const list = layout?.lists.find((candidate) => candidate.id === clearAllOpen.listId);
-        return layout && list ? { name: listLabel(layout, list), count: list.items.length } : null;
-      })()
+  const clearAllTarget = clearAllOpen && data
+    ? findList(data, clearAllOpen.layoutId, clearAllOpen.listId)
+    : null;
+  const clearAllInfo = clearAllTarget
+    ? { name: listLabel(clearAllTarget.layout, clearAllTarget.list), count: clearAllTarget.list.items.length }
     : null;
 
   const deleteSectionName = pendingDelete ? displaySectionName(pendingDelete.section, lang) : "";
@@ -1276,6 +1361,10 @@ export default function App() {
             onCreateLayout={handleCreateLayout}
             onSelectLayout={handleSelectLayout}
             onLayoutNameChange={handleLayoutNameChange}
+            onChangeCardApp={handleCardAppChange}
+            onOpenCardApp={(packageName) => {
+              void handleOpenCardApp(packageName);
+            }}
             onRenameSection={handleRenameSection}
             onChangeSectionType={handleChangeSectionType}
             onChangeSectionColor={handleChangeSectionColor}
@@ -1315,12 +1404,12 @@ export default function App() {
             onEdit={handleOpenEdit}
             onClearChecked={handleClearChecked}
             onClearAll={handleRequestClearAll}
-            // "Write my list" and "Add more items" open the Items step for the
-            // active / tapped list straight away; the layout stays reachable
-            // through the header stepper.
-            onAddMore={(layoutId, listId) => {
-              if (layoutId && listId) handleActivateList(layoutId, listId);
-              setStep(2);
+            // "Add more items" opens the inline box under the tapped list, so
+            // the keyboard comes up right on this step. "Write my list" (empty
+            // state) still opens the Items step.
+            onQuickAdd={handleQuickAdd}
+            onOpenCardApp={(packageName) => {
+              void handleOpenCardApp(packageName);
             }}
             onWrite={() => setStep(2)}
             onEditRoute={handleOpenLayout}
@@ -1405,7 +1494,7 @@ export default function App() {
       {importError && (
         <Dialog
           title={tr("Couldn’t import that file", "Datei konnte nicht importiert werden")}
-          description={importError ? IMPORT_PROBLEMS[importError][lang] : ""}
+          description={IMPORT_PROBLEMS[importError][lang]}
           size="sm"
           onClose={() => setImportError(null)}
         >

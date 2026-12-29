@@ -10,10 +10,13 @@ Trag einmal die Stationen deines Supermarkts oder Drogeriemarkts ein, schreib de
 
 **Download:** In den [neuesten Release](../../releases/latest) liegen die Android-APK, ein sofort startbares Server-Paket und das Docker-Image — siehe [Releases](#releases).
 
+**Neu in 1.05:** Das dunkle Design **Neonwelle** ersetzt Terrakotta — tiefe violette Nacht, leuchtende Stations-Chips, ein Magenta → Violett → Cyan-Verlauf auf Hauptbuttons und aktivem Schritt und eine leuchtende Wortmarke. Die Sonne-/Mond-Schaltfläche oben merkt sich jetzt den zuletzt gewählten hellen und dunklen Look, sodass Hell → Neonwelle → Hell → Neonwelle zu deinen eigenen Auswahlen zurückführt statt zum einfachen dunklen bzw. hellen Design. Einzelheiten in [CHANGELOG.md](CHANGELOG.md).
+
 - Läuft komplett im Browser — kein Konto, kein Server, kein Tracking; alles bleibt auf deinem Gerät.
 - Gibt es als Website, die sich aus dem Browser installieren lässt (Web-Manifest und Symbole), **und** als native Android-App ([`mobile/`](mobile/README.md), komplett offline).
+- **Kundenkarten-Apps (Android):** wähle die Kundenkarten-App deines Ladens (Payback, REWE, Lidl Plus, dm, …) pro Layout; ist eine Liste fertig, öffnet sie ein Tipp – oder du beantwortest die Rückfrage **Kundenkarte**, die beim Abhaken des letzten Artikels erscheint. **Kundenkarten-App öffnen** auf der Startseite startet jede installierte unterstützte App. Im Browser versuchen die Buttons, die App über ihren Link auf Android und iPhone zu öffnen.
 - Optionaler **Cloud-Sync (Alpha)**: halte mehrere Geräte über deinen eigenen WebDAV-Server (Nextcloud, ownCloud…) oder einen S3-kompatiblen Bucket auf demselben Stand — standardmäßig aus, kein Aisled-Server dazwischen und **nicht verschlüsselt**.
-- Deutsch und Englisch, helles / dunkles / OLED-schwarzes Design, Barrierefreiheit und Backup-Dateien, die dir gehören.
+- Deutsch und Englisch, acht Designs (Hell, Dunkel, OLED-Schwarz, Garten, Hafen, Mitternacht, Espresso, Neonwelle) mit passenden Stationsfarben, Barrierefreiheit und Backup-Dateien, die dir gehören.
 
 > ### Wie dieses Projekt entsteht
 >
@@ -27,6 +30,8 @@ Trag einmal die Stationen deines Supermarkts oder Drogeriemarkts ein, schreib de
 - Schritt 1 ist eine Checkliste aller deiner Läden. Hake jeden Laden ab, den du heute besuchst — einen oder mehrere. Jeder Laden lässt sich wieder abhaken, auch der letzte abgehakte; solange **nichts abgehakt ist, bleiben „Nächster Schritt“, „Artikel“ und „Liste“ gesperrt**.
 - **+ Laden hinzufügen** legt ein weiteres Layout für einen Supermarkt oder Drogeriemarkt an; der Stift in jeder Zeile öffnet den Editor.
 - Im **Editor** ordnest du Stationen per Ziehen am Griff neu an (Touch und Maus), benennst sie um, änderst ihre Kategorie, fügst Stationen hinzu oder entfernst sie und legst für jede Station eine Farbe fest — aus einer Palette mit 16 Farben, einem freien Farbwähler oder der Standardfarbe. Optionale Stationen, die diese Ladenart anbietet, aber noch nicht nutzt (z. B. Spielwaren, Multimedia, Aktionsware), erscheinen als Chips zum Antippen.
+- Am Ende des Editors öffnet das Kästchen **Kundenkarten-App öffnen, wenn die Liste fertig ist** eine Auswahl mit den unterstützten Kundenkarten-Apps, die auf dem Gerät installiert sind (Android); Abwählen löscht die Auswahl.
+- Die Startseite hat einen Button **Kundenkarten-App öffnen**: Er listet alle installierten unterstützten Kundenkarten-Apps und öffnet die angetippte – auch ohne Liste.
 - **Listen gehören zu einem Einkauf.** Jeder abgehakte Laden hat seine eigene Liste, und ein Laden kann neben seiner Hauptliste weitere Listen halten (`Liste 2`, `Liste 3`, …). Mehrere Listen gibt es, weil ein Einkauf mehrere Läden umfassen kann — sie sind kein Planer für spätere Einkäufe und nicht zum Aufheben von Listen für später gedacht.
 
 ### 2 · Artikel — einfach aufschreiben
@@ -43,8 +48,9 @@ Trag einmal die Stationen deines Supermarkts oder Drogeriemarkts ein, schreib de
 - Eine flache Liste in Laufrichtung, farblich nach Station sortiert, mit der Menge vor dem Artikelnamen und der Station darunter.
 - Sind mehrere Läden abgehakt, fragt der erste Besuch von Schritt 3 **in welcher Reihenfolge du sie besuchst** (tippe die Läden nacheinander an, dann „Reihenfolge speichern“ — oder behalte die aktuelle Reihenfolge). Die Listen werden dann in dieser Reihenfolge untereinander gestapelt, mit den Nummern 1, 2, 3…
 - Jede Liste zeigt ihren eigenen Fortschritt („3 von 7 Artikeln“). Hake Artikel beim Einkaufen ab; **eine fertige Liste klappt zu einer einzelnen Zeile „Fertig“ zusammen** und öffnet sich per Tipp wieder. Hakst du einen Artikel wieder ab, wird die Liste für das nächste Mal wieder normal.
-- Artikel bearbeiten oder entfernen, **Weitere Artikel hinzufügen**, **Liste leeren** (rückgängig machbar) oder nur die abgehakten Artikel entfernen. Eine komplett abgehakte Liste wird beim nächsten Öffnen der App geleert.
+- Artikel bearbeiten oder entfernen, **Weitere Artikel hinzufügen** (öffnet direkt unter der Liste ein Textfeld mit aufgeklappter Tastatur und derselben Stationsauswahl; die Eingabetaste fügt den Artikel in Laufrichtung hinzu), **Liste leeren** (rückgängig machbar) oder nur die abgehakten Artikel entfernen. Eine komplett abgehakte Liste wird beim nächsten Öffnen der App geleert.
 - **Liste teilen** öffnet die Teilen-Ansicht: an eine Chat-App senden (System-Teilen), den nummerierten Text kopieren oder als `.txt`-Datei speichern. Sind mehr als eine Liste gefüllt, kannst du per Häkchen auswählen, welche Listen zusammen geteilt werden.
+- **Kundenkarten-App, wenn die Liste fertig ist:** Hat der Laden eine Kundenkarten-App gewählt, fragt das Abhaken des letzten offenen Artikels *Kundenkarte — jetzt öffnen?* (oder *Nicht jetzt*), und die fertige Liste behält einen Button **<App> öffnen**. In der Android-App holt das die Kundenkarten-App in den Vordergrund; im Browser auf Android oder iPhone wird der Link der App versucht (für iOS ist bisher nur Paybacks Link bekannt), und eine Meldung sagt Bescheid, wenn das nicht klappt.
 - Layout-Änderungen laufen über Schritt 1 (die Schrittleiste oben erreicht jeden Schritt).
 
 ### Einstellungen
@@ -54,13 +60,13 @@ Trag einmal die Stationen deines Supermarkts oder Drogeriemarkts ein, schreib de
 | Bereich | Inhalt |
 |---|---|
 | Barrierefreiheit | **Größere Ansicht** (größere Schrift und Bedienelemente), **Farbenblind-Modus** (farbenblindsichere Stationsfarben) |
-| Darstellung | Design **Hell**, **Dunkel** oder **OLED-Schwarz** |
+| Darstellung | Eines von acht Designs: **Hell**, **Dunkel**, **OLED-Schwarz**, **Garten** und **Hafen** (helle Looks) sowie **Mitternacht**, **Espresso** und **Neonwelle** (dunkle Looks, letzteres mit leuchtenden Chips und Akzenten). Jeder Themen-Look gibt jeder Station einen eigenen passenden Chip und Textfarbe |
 | Liste | **Abgehakte Artikel nach unten** |
 | Cloud-Sync | Status-Plakette und **Cloud-Sync einrichten** / **Cloud-Sync verwalten** — öffnet den Cloud-Sync-Dialog (WebDAV oder S3-kompatibler Speicher, Jetzt abgleichen, Neu verbinden, Verbindung trennen). Standardmäßig aus; Details unter [Cloud-Sync](#cloud-sync-alpha). |
 | Backupdatei | **Exportieren** und **Importieren** — du wählst, ob Einstellungen, alle Layouts, nur bestimmte Layouts und eigene Farben enthalten sein sollen. Beim Import von Layouts in vorhandene Daten fragt Aisled, ob sie hinzugefügt oder deine Daten ersetzt werden sollen (das Ersetzen lässt sich über die Meldung rückgängig machen). |
 | Zurücksetzen | Roter Bereich **Alles zurücksetzen** mit einer Warnung, die genau auflistet, was gelöscht wird (Läden, Stationen, Farben, Listen, Artikel, abgehakte Läden, gespeicherte Reihenfolge, unfertige Notiz) und was bleibt (Sprache, Design, Barrierefreiheit). |
 
-Die Sonne-/Mond-Schaltfläche oben wechselt zwischen hell und dunkel, und **EN | DE** stellt die Sprache überall in der App um. Deutsch und das helle Design sind beim ersten Start voreingestellt, unabhängig von Gerätesprache oder Systemdesign. Eingebaute Stationsnamen werden nur bei der Anzeige übersetzt, ohne deine gespeicherten Daten zu verändern; selbst getippte Namen werden nie übersetzt.
+Die Sonne-/Mond-Schaltfläche oben wechselt zwischen hell und dunkel und führt dabei zu dem Look zurück, den du zuletzt von der anderen Art gewählt hast (z. B. Hell → Neonwelle → Hell → Neonwelle oder Garten → Mitternacht → Garten); wurde noch keiner gewählt, gilt das einfache dunkle bzw. helle Design. Das klappt genauso, nachdem du in den Einstellungen ein Design gewählt hast. **EN | DE** stellt die Sprache überall in der App um. Deutsch und das helle Design sind beim ersten Start voreingestellt, unabhängig von Gerätesprache oder Systemdesign. Eingebaute Stationsnamen werden nur bei der Anzeige übersetzt, ohne deine gespeicherten Daten zu verändern; selbst getippte Namen werden nie übersetzt.
 
 ### Cloud-Sync (Alpha)
 
@@ -89,7 +95,8 @@ Alles wird lokal gespeichert — im `localStorage` deines Browsers im Web und im
 | `aisled:trip` | Welche Läden für diesen Einkauf abgehakt sind und ihre Reihenfolge |
 | `aisled:step` | Letzter Schritt (Schritt 3 öffnet direkt, wenn ein Laden abgehakt ist) |
 | `aisled:lang` | Sprache der Oberfläche (`en` / `de`) |
-| `aisled:theme` | `light`, `dark` oder `oled` |
+| `aisled:theme` | `light`, `dark`, `oled`, `garden`, `harbor`, `midnight`, `espresso` oder `neon` |
+| `aisled:theme-light`, `aisled:theme-dark` | zuletzt gewählter heller und dunkler Look für die Sonne-/Mond-Schaltfläche oben |
 | `aisled:items-draft` | Die unfertige Notiz aus dem Artikel-Schritt und gewählte Stationen |
 | `aisled:settings` | Größere Ansicht, Farbenblind-Modus, abgehakte Artikel nach unten |
 
@@ -101,7 +108,7 @@ Jede Version erscheint auf der Seite des [neuesten Releases](../../releases/late
 
 | Release-Datei | Was es ist | Verwendung |
 |---|---|---|
-| `aisled-<version>.apk` | Die Android-App, mit Debug-Schlüssel signiert (Paket `app.aisled.mobile`, Android 8.0+) — der [neueste Release](../../releases/latest) enthält derzeit `aisled-1.02-alpha.apk` | Aufs Handy kopieren, „Unbekannte Apps installieren“ erlauben, installieren. Zum Testen und Sideloaden; kein Upload für den Play Store (siehe [`mobile/README.md`](mobile/README.md) zum Signieren von Release-Builds). |
+| `aisled-<version>.apk` | Die Android-App, mit Debug-Schlüssel signiert (Paket `app.aisled.mobile`, Android 8.0+) — der [neueste Release](../../releases/latest) enthält derzeit `aisled-1.05.apk` | Aufs Handy kopieren, „Unbekannte Apps installieren“ erlauben, installieren. Zum Testen und Sideloaden; kein Upload für den Play Store (siehe [`mobile/README.md`](mobile/README.md) zum Signieren von Release-Builds). |
 | `aisled-server-<version>.zip` | Die gebaute Web-App zusammen mit `server.mjs` — der sofort startbare Ordner aus `bun run pack` | Auf einem beliebigen Server mit Node.js 24+ oder Bun entpacken und `PORT=8080 node server.mjs` starten |
 | Docker-Image `ghcr.io/jochenpillum/aisled:<version>` und `:latest` | Dasselbe Server-Paket als Container-Image in der GitHub Container Registry, lauscht auf Port 3000 | `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` |
 
@@ -111,7 +118,7 @@ Die Images liegen unter dem GitHub-Konto dieses Repositories, `JochenPillum`. Re
 
 Die native Android-App liegt in einem eigenen Capacitor-9-Projekt in [`mobile/`](mobile/README.md) (nur Android — iOS wird nicht unterstützt). Sie verpackt dasselbe Web-Bundle, funktioniert komplett offline und speichert die Daten auf dem Gerät.
 
-- **Version 1.02-alpha** — lade `aisled-1.02-alpha.apk` aus dem [neuesten Release](../../releases/latest) oder nutze den Debug-Build in `mobile/builds/aisled-debug.apk` (Paket `app.aisled.mobile`, Android 8.0+).
+- **Version 1.05** — lade `aisled-1.05.apk` aus dem [neuesten Release](../../releases/latest) oder nutze den Debug-Build in `mobile/builds/aisled-debug.apk` (Paket `app.aisled.mobile`, Android 8.0+).
 - Nach Änderungen an der Web-App neu bauen: `cd mobile && bun run apk`.
 - Play-Store-Paket: `bun run aab:release` nach dem Anlegen eines privaten Upload-Schlüssels — siehe [`mobile/README.md`](mobile/README.md) für Signierung, Symbole und Versionssprünge.
 
@@ -132,7 +139,8 @@ Prüfungen:
 ```sh
 bun run typecheck  # tsc -b
 bun run lint       # vp lint (typgeprüft, prüft auch tests/)
-bun run test       # 282 Logik-Tests in tests/
+bun run test       # 396 Logik-Tests in tests/
+bun run audit      # Sicherheitslücken in bun.lock (auch: cd mobile && bun run audit)
 ```
 
 ## Ins Web bringen
@@ -141,8 +149,8 @@ Aisled ist eine statische Website: keine API, keine Datenbank, keine Geheimnisse
 
 - **Beliebiger Static-Host** — lade den Inhalt von `dist/` hoch (GitHub Pages, Cloudflare Pages, Netlify, nginx, ein Bucket…). Die Asset-Pfade sind relativ (`./assets/…`), deshalb funktioniert es ohne Neubau sowohl unter einer Domain-Wurzel als auch in einem Unterordner wie `https://example.com/aisled/`.
 - **GitHub Pages** — das Repository enthält `.github/workflows/pages.yml`, das `dist/` bei jedem Push auf `main` (oder von Hand im Actions-Tab) baut und veröffentlicht. Aktiviere es einmalig unter Settings → Pages → Build and deployment → Source: **GitHub Actions**; die Seite liegt dann unter `https://jochenpillum.github.io/Aisled/` (relative Asset-Pfade, kein Routing einzurichten).
-- **Sofort startbarer Ordner** — `bun run pack` schreibt `aisled-server/`: die gebaute Website plus `server.mjs`, einen abhängigkeitsfreien statischen Server (Node.js 24+ oder Bun). Kopiere den Ordner auf einen Server und starte `PORT=8080 node server.mjs` (oder lade `aisled-server-1.02-alpha.zip` aus dem [neuesten Release](../../releases/latest)). Er cached gehashte Dateien lange und `index.html` gar nicht.
-- **Docker** — mit jedem Release erscheint ein fertiges Image in der GitHub Container Registry: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (oder eine Version festlegen, z. B. `:1.02-alpha`). Selbst bauen mit `docker build -t aisled .` — baut mit Bun und liefert `dist/` mit Node.js 24 auf Port 3000 aus.
+- **Sofort startbarer Ordner** — `bun run pack` schreibt `aisled-server/`: die gebaute Website plus `server.mjs`, einen abhängigkeitsfreien statischen Server (Node.js 24+ oder Bun). Kopiere den Ordner auf einen Server und starte `PORT=8080 node server.mjs` (oder lade `aisled-server-1.04-beta.zip` aus dem [neuesten Release](../../releases/latest)). Er cached gehashte Dateien lange und `index.html` gar nicht.
+- **Docker** — mit jedem Release erscheint ein fertiges Image in der GitHub Container Registry: `docker run --rm -p 3000:3000 ghcr.io/jochenpillum/aisled:latest` (oder eine Version festlegen, z. B. `:1.05`). Selbst bauen mit `docker build -t aisled .` — baut mit Bun und liefert `dist/` mit Node.js 24 auf Port 3000 aus.
 
 **Web-Version installieren:** Die Seite bringt ein Web-Manifest (`public/manifest.webmanifest`) und Symbole mit, deshalb bieten Chrome, Edge und Safari an, sie als App in einem eigenen Fenster zu installieren. Es gibt keinen Service Worker — eine installierte Web-App lädt beim Kaltstart also weiterhin aus dem Netz; für Offline-Nutzung nimm die Android-App.
 
@@ -156,8 +164,11 @@ src/
   components/
     StepOne.tsx           erster Start, Laden-Checkliste, Editor-Ansicht
     LayoutEditor.tsx      Stationen per Ziehen umsortieren, umbenennen, Farbpalette, optionale Stationen
+    CardAppDialog.tsx     Auswahl der Kundenkarten-App, Launcher der Startseite, Rückfrage „Kundenkarte“
     StepTwo.tsx           Notizfeld, Live-Vorschau, Ziel-/Ladenwechsel, Liste erstellen/hinzufügen
     StepThree.tsx         gestapelte Gehlisten, Fortschritt, fertige Listen minimieren, Teilen-Leiste
+    QuickAdd.tsx          Textfeld „Artikel hinzufügen“ in Schritt 3 (Tastatur, Stationsauswahl)
+    ItemPreviewList.tsx   gemeinsame Vorschau-Zeilen mit Stationsauswahl (beide Schritte)
     OrderDialog.tsx       Dialog „In welcher Reihenfolge besuchst du die Läden?“
     SettingsDialog.tsx    Barrierefreiheit, Design, Liste, Cloud-Sync, Backup und Zurücksetzen
     SyncDialog.tsx        Cloud-Sync-Einrichtung (WebDAV / S3) und Verwaltungsansicht
@@ -172,12 +183,15 @@ src/
     backup.ts             Backup-Format, selektiver Export/Import, Zusammenführen/Farben
     sync.ts               Cloud-Sync-Datensätze, Wiederherstellen, Abgleich, Engine, Status-/Fehlertexte
     settings.ts           Einstellungen (größere Ansicht, Farbenblind-Modus, abgehakte nach unten)
-    theme.ts              Design hell / dunkel / oled
+    theme.ts              die acht Designs, Hell/Dunkel-Einordnung und Standardwerte
     share.ts              Web Share, Android-Plugin SaveFile, Browser-Download
+    cardApps.ts           unterstützte Kundenkarten-Apps, Brücke zum CardApp-Plugin, Browser-Start-URLs
+    itemsPreview.ts       Vorschau-Zeilen: automatische Zuordnung, offene Artikel, Kandidaten
     itemsDraft.ts         unfertige Artikel-Notiz
+    useLocalStorage.ts    React-Zustand, gespiegelt in localStorage (ein Hook für alle gespeicherten Werte)
     i18n.ts               Kontext für Englisch/Deutsch
   styles/                 base.css (Tokens, Bedienelemente, Dialoge) + app.css (Layout, Schritte)
-tests/                    Logik-Tests (vite-plus/test), inkl. sync.test.ts (Cloud-Sync)
+tests/                    Logik-Tests (vite-plus/test), inkl. sync.test.ts (Cloud-Sync) und cardApps.test.ts (Kundenkarten-Apps + Android-Manifest)
 tools/pack-server.mjs     schreibt aisled-server/ (bun run pack)
 server.mjs                abhängigkeitsfreier statischer Server
 public/                   Favicon, Web-Manifest und App-Symbole (PWA-Installation)
@@ -185,13 +199,24 @@ public/                   Favicon, Web-Manifest und App-Symbole (PWA-Installatio
 .github/workflows/release.yml     erstellt das GitHub-Release für einen v*-Tag und hängt APK + Server-Paket an
 .github/workflows/docker.yml      baut das Container-Image und pusht es zu ghcr.io für einen v*-Tag
 .github/workflows/pages.yml       veröffentlicht dist/ bei Pushes auf main auf GitHub Pages
+.github/dependabot.yml            Dependabot: Abhängigkeitswarnungen + Update-Pull-Requests (Wurzel, mobile/, Actions)
+SECURITY.md                       wie man eine Sicherheitslücke meldet und wie damit umgegangen wird
 mobile/                   Capacitor-9-Android-Projekt (eigene package.json, siehe eigene README)
 aisled-server/            erzeugt von bun run pack (nicht eingecheckt)
 ```
 
 ## Tests
 
-`bun run test` führt 282 Logik-Tests in acht Dateien aus: Einlesen und Zuordnen von Artikeln auf Deutsch und Englisch, Sortierung nach Laufrichtung, Ziehen und Umsortieren, Listenverwaltung, Ladenarten, Einkäufe mit mehreren Läden und Reihenfolge, Backup-Export/Import (inklusive selektiver Backups und Farben), Teilen und Dateinamen, Standardsprache und -design, die unfertige Artikel-Notiz sowie Cloud-Sync (Datensatz-Zuordnung, Zusammenführen, Löschungen, die Sync-Engine und eine echte Zusammenführung zweier Geräte mit der Speicher-Bibliothek im Arbeitsspeicher). Die Oberfläche wird von Hand im Browser und auf einem Android-Gerät geprüft.
+`bun run test` führt 396 Logik-Tests in elf Dateien aus: Einlesen und Zuordnen von Artikeln auf Deutsch und Englisch, Sortierung nach Laufrichtung, Ziehen und Umsortieren, Listenverwaltung, Ladenarten, Einkäufe mit mehreren Läden und Reihenfolge, Backup-Export/Import (inklusive selektiver Backups und Farben), Teilen und Dateinamen, Standardsprache und -design (alle acht Designs, dunkle Looks, die Umschaltung), die fünf Design-Paletten und eine Auswahl des erweiterten deutschen/englischen Artikel-Wörterbuchs, die unfertige Artikel-Notiz, die gemeinsamen Vorschau-Zeilen beider Artikel-Schritte, den localStorage-Hook, den Kundenkarten-App-Katalog (und dass das Android-Manifest dieselben Pakete deklariert, samt Browser-Start-URLs) sowie Cloud-Sync (Datensatz-Zuordnung, Zusammenführen, Löschungen, ein gebündelter Push, der die App nur einmal benachrichtigt, die Sync-Engine und eine echte Zusammenführung zweier Geräte mit der Speicher-Bibliothek im Arbeitsspeicher). Die Oberfläche wird von Hand im Browser und auf einem Android-Gerät geprüft.
+
+## Sicherheit
+
+- **Dependabot** ([`.github/dependabot.yml`](.github/dependabot.yml)) beobachtet die npm-Abhängigkeiten der Web-App (Repository-Wurzel) und des Android-Projekts ([`mobile/`](mobile/README.md)) sowie die in den Workflows verwendeten GitHub Actions. GitHub meldet bekannte Sicherheitslücken als Dependabot-Warnungen und öffnet Pull Requests für Sicherheitsupdates und regelmäßige Versionssprünge (Minor/Patch gebündelt; Major- und Sicherheitsupdates einzeln). Nichts wird automatisch zusammengeführt — jeder Abhängigkeits-Pull-Request läuft durch die CI und wird von Hand geprüft.
+- **`bun run audit`** führt `bun audit` gegen die eingecheckte `bun.lock` aus und listet bekannte Sicherheitslücken; dasselbe Skript gibt es in `mobile/`. Es ist nie Teil von `dev`, `build` oder `test` — die Prüfung kann die lokale Entwicklung also nicht stören.
+- **Die CI** hat einen eigenen `audit`-Job: Die Abhängigkeiten der Web-App lassen den Build bei jeder Meldung fehlschlagen, die Android-Build-Werkzeuge erst bei hohen und kritischen (leichtere Funde dort betreffen reine Entwicklungswerkzeuge und bleiben bei den Dependabot-Warnungen).
+- **Eine Sicherheitslücke melden:** Bitte privat — öffne im GitHub-Repository den Reiter **Security** und wähle **Report a vulnerability**. Öffne für eine vermutete Sicherheitslücke bitte kein öffentliches Issue. Was du angeben solltest, was dazugehört und welche Versionen unterstützt werden, steht in [`SECURITY.md`](SECURITY.md).
+
+Meldungen werden bestätigt, gegen den neuesten Release (`1.05`) und den `main`-Zweig geprüft und — sobald es einen sicheren Fix gibt — in einer neuen Version behoben und in [`CHANGELOG.md`](CHANGELOG.md) vermerkt. Eine Antwortzeit wird nicht garantiert, und Fixes werden nicht in ältere Releases zurückportiert.
 
 ## Mitwirken
 
@@ -199,7 +224,7 @@ Issues und Pull Requests sind willkommen. Dies ist ein von KI geschriebenes Proj
 
 - Jeder Oberflächentext läuft durch `tr(english, german)` — keine fest eingebauten Zeichenketten.
 - Jede Änderung sollte in der Web-App **und** in der Android-App landen (`cd mobile && bun run apk` aktualisiert `mobile/builds/aisled-debug.apk`).
-- Nutze die CSS-Custom-Properties in `src/styles/base.css` (jede hat einen Dunkel- und OLED-Wert); keine Farben fest eintragen.
+- Nutze die CSS-Custom-Properties in `src/styles/base.css` (die hellen `:root`-Werte, einen gemeinsamen Dunkel-Block für die dunklen Looks und einen Override-Block pro Design); keine Farben fest eintragen. Stationsfarben stehen in `src/lib/groceries.ts` (`SECTION_META`, `SECTION_COLORS_COLORBLIND` und `SECTION_COLORS_BY_THEME`).
 - Halte das Handy-Layout frei von horizontalem Scrollen und ergänze Tests für Logikänderungen in `tests/`.
 - Nimm sichtbare Änderungen in [`CHANGELOG.md`](CHANGELOG.md) auf.
 - Führe vor einem PR `bun run typecheck`, `bun run lint` und `bun run test` aus; die CI macht dasselbe plus `bun run build` und einen Smoke-Test von `server.mjs` auf Node.js 24 (alle Actions im Workflow laufen auf der Node-24-Laufzeit).

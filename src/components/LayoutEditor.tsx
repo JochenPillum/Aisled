@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   Check,
+  CreditCard,
   GripVertical,
   MapPin,
   Palette,
@@ -33,14 +34,19 @@ import {
   type RowBand,
   type StoreType,
 } from "../lib/groceries";
+import { cardAppByPackage } from "../lib/cardApps";
 import { useI18n } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
+import { CardAppDialog } from "./CardAppDialog";
 import { Dialog } from "./Dialogs";
 
 interface LayoutEditorProps {
   storeType: StoreType;
   sections: Section[];
   items: Item[];
+  /** Package name of the customer-card app opened when the list is finished, or null. */
+  cardApp: string | null;
+  onChangeCardApp: (packageName: string | null) => void;
   onRenameSection: (sectionId: string, name: string) => void;
   onChangeSectionType: (sectionId: string, type: SectionType) => void;
   /** Sets a custom chip colour (#RRGGBB), or null to go back to the category colour. */
@@ -63,6 +69,8 @@ export function LayoutEditor({
   storeType,
   sections,
   items,
+  cardApp,
+  onChangeCardApp,
   onRenameSection,
   onChangeSectionType,
   onChangeSectionColor,
@@ -71,13 +79,16 @@ export function LayoutEditor({
   onRequestDelete,
 }: LayoutEditorProps) {
   const { lang, tr } = useI18n();
-  const { prefs } = useSettings();
+  const { prefs, theme } = useSettings();
   const colorblind = prefs.colorblind;
   // The stop whose colour palette is open (null = closed).
   const [colouringId, setColouringId] = useState<string | null>(null);
   const colourSection = colouringId
     ? sections.find((section) => section.id === colouringId) ?? null
     : null;
+  // The customer-card app chooser, opened by ticking the box below the editor.
+  const [choosingCardApp, setChoosingCardApp] = useState(false);
+  const chosenCardApp = cardAppByPackage(cardApp);
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState<SectionType>(() => mostRecentlyUsedSection(sections));
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -239,7 +250,7 @@ export function LayoutEditor({
           {sections.map((section, index) => {
             const meta = SECTION_META[section.type];
             const Icon = meta.icon;
-            const colors = sectionColors(section.type, colorblind, false, section.color);
+            const colors = sectionColors(section.type, colorblind, theme, section.color);
             const count = counts.get(section.id) ?? 0;
             // An empty name stays empty while typing; otherwise built-in stops
             // show their category name in the current language.
@@ -450,6 +461,52 @@ export function LayoutEditor({
         </p>
       </form>
 
+      <section className="card-app" aria-labelledby="card-app-title">
+        <label className="card-app__toggle">
+          <input
+            type="checkbox"
+            checked={cardApp !== null}
+            onChange={(event) => {
+              if (event.target.checked) {
+                setChoosingCardApp(true);
+              } else {
+                setChoosingCardApp(false);
+                onChangeCardApp(null);
+              }
+            }}
+          />
+          <span className="card-app__copy">
+            <strong id="card-app-title">
+              {tr(
+                "Open a customer-card app when the list is finished",
+                "Kundenkarten-App öffnen, wenn die Liste fertig ist",
+              )}
+            </strong>
+            <small>
+              {tr(
+                "Once every item is ticked off, a button on the List step opens the app you choose — so your loyalty card is one tap away at the till.",
+                "Sobald alle Artikel abgehakt sind, öffnet ein Button in Schritt 3 die App, die du wählst – deine Kundenkarte ist an der Kasse dann nur einen Tipp entfernt.",
+              )}
+            </small>
+          </span>
+        </label>
+        {chosenCardApp && (
+          <p className="card-app__chosen">
+            <CreditCard size={17} aria-hidden="true" />
+            <span className="card-app__chosen-name">
+              {tr("Chosen app:", "Gewählte App:")} <strong>{chosenCardApp.name}</strong>
+            </span>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setChoosingCardApp(true)}
+            >
+              {tr("Change", "Ändern")}
+            </button>
+          </p>
+        )}
+      </section>
+
       {colourSection && (
         <Dialog
           title={tr(
@@ -514,10 +571,10 @@ export function LayoutEditor({
                   backgroundColor: sectionColors(
                     colourSection.type,
                     colorblind,
-                    false,
+                    theme,
                     colourSection.color,
                   ).color,
-                  color: sectionColors(colourSection.type, colorblind, false, colourSection.color).ink,
+                  color: sectionColors(colourSection.type, colorblind, theme, colourSection.color).ink,
                 }}
               >
                 {displaySectionName(colourSection, lang) || tr("This stop", "Diese Station")}
@@ -541,6 +598,17 @@ export function LayoutEditor({
             </button>
           </div>
         </Dialog>
+      )}
+
+      {choosingCardApp && (
+        <CardAppDialog
+          selected={cardApp}
+          onSelect={(packageName) => {
+            onChangeCardApp(packageName);
+            setChoosingCardApp(false);
+          }}
+          onClose={() => setChoosingCardApp(false)}
+        />
       )}
     </section>
   );

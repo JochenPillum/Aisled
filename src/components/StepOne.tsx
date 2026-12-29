@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
+  CreditCard,
   HeartPulse,
   MapPin,
   Pencil,
@@ -25,6 +26,7 @@ import {
 } from "../lib/groceries";
 import { useI18n, type I18n } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
+import { CardAppLauncherDialog } from "./CardAppDialog";
 import { Dialog } from "./Dialogs";
 import { LayoutEditor } from "./LayoutEditor";
 
@@ -38,6 +40,9 @@ interface StepOneProps {
   onCreateLayout: (storeType: StoreType) => string;
   onSelectLayout: (layoutId: string) => void;
   onLayoutNameChange: (name: string) => void;
+  onChangeCardApp: (packageName: string | null) => void;
+  /** Opens a customer-card app from the launcher on the start page (Android). */
+  onOpenCardApp: (packageName: string) => void;
   onRenameSection: (sectionId: string, name: string) => void;
   onChangeSectionType: (sectionId: string, type: SectionType) => void;
   onChangeSectionColor: (sectionId: string, color: string | null) => void;
@@ -85,7 +90,7 @@ function storeChoiceCopy(storeType: StoreType, tr: I18n["tr"]): string {
 
 function LayoutPreview({ sections }: { sections: Section[] }) {
   const { lang, tr } = useI18n();
-  const { prefs } = useSettings();
+  const { prefs, theme } = useSettings();
   const colorblind = prefs.colorblind;
 
   if (sections.length === 0) {
@@ -104,7 +109,7 @@ function LayoutPreview({ sections }: { sections: Section[] }) {
       <p className="route-preview__label">{tr("Your walk, in order", "Dein Weg, in der richtigen Reihenfolge")}</p>
       <ol className="route-preview__track">
         {sections.map((section, index) => {
-          const colors = sectionColors(section.type, colorblind, false, section.color);
+          const colors = sectionColors(section.type, colorblind, theme, section.color);
           return (
             <li
               key={section.id}
@@ -126,6 +131,7 @@ interface EditorViewProps {
   items: Item[];
   autoFocusName: boolean;
   onNameChange: (name: string) => void;
+  onChangeCardApp: (packageName: string | null) => void;
   onRenameSection: (sectionId: string, name: string) => void;
   onChangeSectionType: (sectionId: string, type: SectionType) => void;
   onChangeSectionColor: (sectionId: string, color: string | null) => void;
@@ -141,6 +147,7 @@ function EditorView({
   items,
   autoFocusName,
   onNameChange,
+  onChangeCardApp,
   onRenameSection,
   onChangeSectionType,
   onChangeSectionColor,
@@ -194,6 +201,8 @@ function EditorView({
         storeType={layout.storeType}
         sections={layout.sections}
         items={items}
+        cardApp={layout.cardApp}
+        onChangeCardApp={onChangeCardApp}
         onRenameSection={onRenameSection}
         onChangeSectionType={onChangeSectionType}
         onChangeSectionColor={onChangeSectionColor}
@@ -230,6 +239,37 @@ function EditorView({
   );
 }
 
+/**
+ * Button on the start page that opens a chooser listing every installed
+ * customer-card app, so a card app can be launched without starting a list.
+ */
+function CardAppLauncher({ onOpenCardApp }: { onOpenCardApp: (packageName: string) => void }) {
+  const { tr } = useI18n();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="button button--ghost button--wide card-app-launcher"
+        onClick={() => setOpen(true)}
+      >
+        <CreditCard size={18} aria-hidden="true" />
+        {tr("Open a customer-card app", "Kundenkarten-App öffnen")}
+      </button>
+      {open && (
+        <CardAppLauncherDialog
+          onOpen={(packageName) => {
+            setOpen(false);
+            onOpenCardApp(packageName);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
 export function StepOne({
   data,
   selectedIds,
@@ -237,6 +277,8 @@ export function StepOne({
   onCreateLayout,
   onSelectLayout,
   onLayoutNameChange,
+  onChangeCardApp,
+  onOpenCardApp,
   onRenameSection,
   onChangeSectionType,
   onChangeSectionColor,
@@ -308,6 +350,8 @@ export function StepOne({
           ))}
         </div>
 
+        <CardAppLauncher onOpenCardApp={onOpenCardApp} />
+
         <p className="privacy-note">
           {tr(
             "Saved privately in this browser. No account needed.",
@@ -330,6 +374,7 @@ export function StepOne({
         items={editingLayout.lists.flatMap((list) => list.items)}
         autoFocusName={justCreated}
         onNameChange={onLayoutNameChange}
+        onChangeCardApp={onChangeCardApp}
         onRenameSection={onRenameSection}
         onChangeSectionType={onChangeSectionType}
         onChangeSectionColor={onChangeSectionColor}
@@ -415,6 +460,8 @@ export function StepOne({
           {tr("Add a store", "Laden hinzufügen")}
         </button>
       </section>
+
+      <CardAppLauncher onOpenCardApp={onOpenCardApp} />
 
       {choosingStore && (
         <Dialog

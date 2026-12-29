@@ -1,6 +1,6 @@
 {
   "name": "aisled",
-  "version": "1.0.2-alpha.1",
+  "version": "1.0.5",
   "private": true,
   "license": "EUPL-1.2",
   "type": "module",
@@ -11,6 +11,7 @@
     "preview": "vp preview",
     "test": "vp test run",
     "typecheck": "tsc -b",
+    "audit": "bun audit",
     "start": "node server.mjs",
     "pack": "bun run build && node tools/pack-server.mjs"
   },

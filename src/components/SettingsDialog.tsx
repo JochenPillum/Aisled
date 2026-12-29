@@ -62,10 +62,15 @@ function SwitchRow({ label, description, checked, onChange }: SwitchRowProps) {
   );
 }
 
-const THEMES: { id: Theme; en: string; de: string }[] = [
+const THEME_OPTIONS: { id: Theme; en: string; de: string }[] = [
   { id: "light", en: "Light", de: "Hell" },
   { id: "dark", en: "Dark", de: "Dunkel" },
   { id: "oled", en: "OLED black", de: "OLED-Schwarz" },
+  { id: "garden", en: "Garden", de: "Garten" },
+  { id: "neon", en: "Neon wave", de: "Neonwelle" },
+  { id: "harbor", en: "Harbor", de: "Hafen" },
+  { id: "midnight", en: "Midnight", de: "Mitternacht" },
+  { id: "espresso", en: "Espresso", de: "Espresso" },
 ];
 
 export function SettingsDialog({
@@ -150,8 +155,8 @@ export function SettingsDialog({
               </span>
               <span id={themeHintId} className="setting-row__desc">
                 {tr(
-                  "OLED black uses pure black to save energy on OLED screens.",
-                  "OLED-Schwarz nutzt reines Schwarz, um auf OLED-Bildschirmen Energie zu sparen.",
+                  "Garden and Harbor are light looks; Midnight, Espresso and Neon wave are dark. OLED black uses pure black to save energy on OLED screens.",
+                  "Garten und Hafen sind helle Designs, Mitternacht, Espresso und Neonwelle dunkle. OLED-Schwarz nutzt reines Schwarz, um auf OLED-Bildschirmen Energie zu sparen.",
                 )}
               </span>
             </div>
@@ -161,7 +166,7 @@ export function SettingsDialog({
               aria-labelledby={themeLabelId}
               aria-describedby={themeHintId}
             >
-              {THEMES.map((option) => {
+              {THEME_OPTIONS.map((option) => {
                 const active = theme === option.id;
                 return (
                   <button

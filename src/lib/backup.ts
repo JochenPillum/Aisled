@@ -13,7 +13,7 @@ import {
   type ShoppingList,
 } from "./groceries";
 import type { Preferences } from "./settings";
-import type { Theme } from "./theme";
+import { isTheme, type Theme } from "./theme";
 
 export const BACKUP_APP = "aisled";
 export const BACKUP_VERSION = 1;
@@ -167,7 +167,7 @@ function parseBackupSettings(value: unknown): BackupSettings | null {
   const prefsRaw = isRecord(value.prefs) ? value.prefs : {};
   return {
     lang: value.lang === "de" ? "de" : "en",
-    theme: value.theme === "dark" || value.theme === "oled" ? value.theme : "light",
+    theme: isTheme(value.theme) ? value.theme : "light",
     prefs: {
       largerView: prefsRaw.largerView === true,
       colorblind: prefsRaw.colorblind === true,
@@ -404,6 +404,7 @@ export function mergeImportedData(current: AppData, imported: AppData): MergeRes
       sections,
       lists,
       activeListId: newListIdByOld.get(layout.activeListId) ?? lists[0].id,
+      cardApp: layout.cardApp ?? null,
     };
   });
 

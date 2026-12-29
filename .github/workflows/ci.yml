@@ -12,6 +12,32 @@ on:
   pull_request:
 
 jobs:
+  # Dependency audit (bun audit against the committed lockfiles).
+  #
+  # This job never installs packages, so it is fast and does not touch the
+  # build in `check`. It is separate from local development as well: `dev`,
+  # `build` and `test` never run an audit.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - name: Audit web app dependencies (bun.lock)
+        # Fails on any known advisory in the app's dependency tree.
+        run: bun run audit
+
+      - name: Audit Android project tooling (mobile/bun.lock)
+        # These packages only run on the build machine (Capacitor CLI, icon
+        # generator), never inside the app. High and critical advisories fail
+        # the build; low and moderate ones are tracked through Dependabot
+        # alerts instead of blocking every pull request.
+        working-directory: mobile
+        run: bun audit --audit-level=high
+
   check:
     runs-on: ubuntu-latest
     steps:

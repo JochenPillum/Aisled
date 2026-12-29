@@ -9,7 +9,15 @@ import {
   createAppData,
   darkenHex,
   dragShiftForRow,
+  isHexColor,
+  isPaletteTheme,
+  readableInk,
   sectionColors,
+  SECTION_COLORS_BY_THEME,
+  SECTION_COLORS_COLORBLIND,
+  SECTION_META,
+  SECTION_TYPES,
+  UNSORTED_COLORS_BY_THEME,
   createLayout,
   hasUncheckedItems,
   listLabel,
@@ -735,6 +743,148 @@ describe("section colours in dark themes", () => {
     expect(dark.color).toBe(light.color);
     expect(dark.ink).toBe(darkenHex(light.ink, 0.24));
     expect(sectionColors(null, false, true).ink).toBe(darkenHex("#7A3B1C", 0.24));
+  });
+});
+
+describe("themed stop palettes", () => {
+  const PALETTE_THEMES = ["garden", "harbor", "midnight", "espresso", "neon"] as const;
+  const PAPER: Record<(typeof PALETTE_THEMES)[number], string> = {
+    garden: "#f2f6ea",
+    neon: "#0b0618",
+    harbor: "#eef4f7",
+    midnight: "#0d1524",
+    espresso: "#17110e",
+  };
+
+  function luminance(hex: string): number {
+    const value = Number.parseInt(hex.slice(1), 16);
+    const channel = (shift: number) => {
+      const c = ((value >> shift) & 0xff) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+  }
+
+  function contrast(a: string, b: string): number {
+    const la = luminance(a);
+    const lb = luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
+  test("the five themed looks are the palette themes", () => {
+    for (const theme of PALETTE_THEMES) expect(isPaletteTheme(theme)).toBe(true);
+    for (const theme of ["light", "dark", "oled"] as const) expect(isPaletteTheme(theme)).toBe(false);
+  });
+
+  test.each(PALETTE_THEMES)("%s gives every stop a readable chip", (theme) => {
+    const palette = SECTION_COLORS_BY_THEME[theme];
+    const darkLook = theme === "midnight" || theme === "espresso" || theme === "neon";
+    for (const type of SECTION_TYPES) {
+      const { color, ink } = palette[type];
+      expect(isHexColor(color), `${theme}/${type} colour`).toBe(true);
+      expect(isHexColor(ink), `${theme}/${type} ink`).toBe(true);
+      expect(contrast(color, ink), `${theme}/${type} contrast`).toBeGreaterThanOrEqual(4.5);
+      // Light looks use dark ink on pastel chips; dark looks use light ink on deep chips.
+      expect(luminance(ink) < luminance(color), `${theme}/${type} ink vs chip`).toBe(!darkLook);
+      // Chips still pick up from the theme's paper colour.
+      expect(contrast(color, PAPER[theme]), `${theme}/${type} vs paper`).toBeGreaterThan(1.05);
+    }
+    // No two stops share the same chip colour in a themed look.
+    const chips = SECTION_TYPES.map((type) => palette[type].color);
+    expect(new Set(chips).size).toBe(SECTION_TYPES.length);
+  });
+
+  test.each(PALETTE_THEMES)("%s has its own Unsorted chip and differs from the standard pastels", (theme) => {
+    const unsorted = UNSORTED_COLORS_BY_THEME[theme];
+    expect(isHexColor(unsorted.color)).toBe(true);
+    expect(contrast(unsorted.color, unsorted.ink)).toBeGreaterThanOrEqual(4.5);
+    const palette = SECTION_COLORS_BY_THEME[theme];
+    const changed = SECTION_TYPES.filter((type) => palette[type].color !== SECTION_META[type].color);
+    expect(changed.length).toBe(SECTION_TYPES.length);
+  });
+
+  test("sectionColors picks the palette for the chosen theme", () => {
+    for (const theme of PALETTE_THEMES) {
+      expect(sectionColors("produce", false, theme)).toEqual(SECTION_COLORS_BY_THEME[theme].produce);
+      expect(sectionColors(null, false, theme)).toEqual(UNSORTED_COLORS_BY_THEME[theme]);
+    }
+    // Colour-blind mode keeps its own palette in every themed look.
+    expect(sectionColors("produce", true, "midnight")).toEqual(SECTION_COLORS_COLORBLIND.produce);
+    // The old boolean dark flag still means dark/OLED and light.
+    expect(sectionColors("produce", false, false)).toEqual({
+      color: SECTION_META.produce.color,
+      ink: SECTION_META.produce.ink,
+    });
+    expect(sectionColors("produce", false, true).color).toBe(SECTION_META.produce.color);
+    // A custom stop colour replaces the chip and stays readable in every theme.
+    for (const theme of ["light", "dark", "oled", ...PALETTE_THEMES] as const) {
+      const custom = sectionColors("produce", false, theme, "#2f7d5b");
+      expect(custom.color).toBe("#2F7D5B");
+      expect(custom.ink).toBe(readableInk("#2F7D5B"));
+    }
+  });
+});
+
+describe("more everyday items in the dictionary", () => {
+  test.each([
+    ["fish stick", "tiefkühlpommes", "frozen"],
+    ["dishwasher tablet", "spülmaschinensalz", "household"],
+    ["vanilla sugar", "sahnesteif", "baking"],
+    ["applesauce", "dosenmais", "canned"],
+    ["smoked paprika", "kokosöl", "pantry"],
+    ["iced coffee", "mezzomix", "drinks"],
+    ["instant coffee", "pfefferminztee", "breakfast"],
+    ["trail mix", "gebrannte mandeln", "snacks"],
+    ["rye bread", "zimtschnecke", "bakery"],
+    ["goat cheese", "käsewürfel", "cheese"],
+    ["bologna", "jagdwurst", "sausage"],
+    ["chicken breast", "putenfilet", "meat"],
+    ["greek yogurt", "haferdrink", "dairy"],
+    ["sweet potato", "süßkartoffel", "produce"],
+    ["brussels sprouts", "spaghettikürbis", "produce"],
+    ["scalp scrub", "haarspange", "haircare"],
+    ["shower cream", "fußpeeling", "bodycare"],
+    ["sun oil", "kindersonnencreme", "suncare"],
+    ["kids toothpaste", "zahnseidesticks", "oralcare"],
+    ["multivitamin", "wunddesinfektion", "health"],
+    ["size 1 nappies", "schnullerkette", "baby"],
+    ["instant film", "fotobuch", "photo"],
+    ["board games", "buntstifte", "toys"],
+    ["gel pen", "kugelschreiber", "stationery"],
+    ["whey protein", "eiweißpulver", "nutrition"],
+    ["special offer", "schnäppchen", "promotions"],
+  ])("reads %s and %s as %s", (english, german, want) => {
+    expect(classifyItem(english)).toBe(want);
+    expect(classifyItem(german)).toBe(want);
+  });
+
+  test.each([
+    ["sweet potato", "produce"],
+    ["sweet potatoes", "produce"],
+    ["butternut squash", "produce"],
+    ["acorn squash", "produce"],
+    ["sugar snap peas", "produce"],
+    ["baby corn", "canned"],
+    ["baby spinach", "produce"],
+    ["mustard greens", "produce"],
+    ["lemon sole", "meat"],
+    ["smoked salmon", "meat"],
+    ["soda bread", "bakery"],
+    ["hot dog bun", "bakery"],
+    ["duck egg", "dairy"],
+    ["quail egg", "dairy"],
+    ["craft beer", "drinks"],
+    ["beef jerky", "snacks"],
+    ["chocolate buttons", "snacks"],
+    ["cereal bar", "snacks"],
+    ["nut bar", "snacks"],
+    ["yoghurt coated raisins", "snacks"],
+    ["yogurt coated peanuts", "snacks"],
+    ["gebrannte mandeln", "snacks"],
+    ["frischer rosmarin", "produce"],
+    ["frischer thymian", "produce"],
+  ])("the phrase override keeps %s in %s", (phrase, want) => {
+    expect(classifyItem(phrase)).toBe(want);
   });
 });
 

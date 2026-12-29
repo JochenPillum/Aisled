@@ -80,7 +80,10 @@
  * and the item chips on the List stay as they are — they read fine on dark.
  */
 :root[data-theme="dark"],
-:root[data-theme="oled"] {
+:root[data-theme="oled"],
+:root[data-theme="midnight"],
+:root[data-theme="espresso"],
+:root[data-theme="neon"] {
   color-scheme: dark;
 
   --ink: #edf2e9;
@@ -144,6 +147,312 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 34px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* Garden (Settings → Theme): a fresh green light look — herb-garden cream and leaf green. */
+:root[data-theme="garden"] {
+  --ink: #17331f;
+  --ink-soft: #3d5545;
+  --muted: #5f7466;
+  --paper: #f2f6ea;
+  --surface: #fdfff8;
+  --surface-sunk: #e9f0df;
+  --line: #d9e3cc;
+  --line-strong: #bdcdac;
+  --forest: #23603a;
+  --forest-deep: #174526;
+  --forest-soft: #dfeedd;
+  --forest-soft-hover: #cde4cb;
+  --forest-ink: #1e5a33;
+  --lime: #c9e86a;
+  --lime-soft: #eaf5c4;
+  --orange: #f0804a;
+  --orange-ink: #94401a;
+  --orange-soft: #fce4d6;
+  --danger: #ad3a2e;
+  --danger-strong: #8f2e24;
+  --danger-ink: #ad3a2e;
+  --danger-soft: #f8dfd9;
+  --saved-ink: #34795a;
+  --page: #dfe9d2;
+  --header-bg: rgba(242, 246, 234, 0.93);
+  --paper-fade: rgba(242, 246, 234, 0);
+  --paper-glow: rgba(201, 232, 106, 0.26);
+  --surface-soft: #f7faf0;
+  --surface-row: #fafcf4;
+  --drop-target-bg: #fbf3e2;
+  --hairline: rgba(23, 51, 31, 0.07);
+  --tint: rgba(23, 51, 31, 0.09);
+  --tint-track: rgba(35, 96, 58, 0.13);
+  --progress-fill: #23603a;
+  --progress-border: #cfe2c1;
+  --progress-bg: #e8f1de;
+  --progress-done-border: #d8d69f;
+  --row-line: #e7eddd;
+  --placeholder: #84937f;
+  --note-placeholder: #929e8d;
+  --focus-ring: #2c7a52;
+  --backdrop: rgba(10, 30, 18, 0.56);
+  --toast-bg: #174526;
+  --toast-shadow: 0 16px 40px rgba(8, 28, 16, 0.32);
+  --app-shadow: 0 24px 70px rgba(20, 50, 28, 0.14);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1.5 1.75 7 7.25l5.5-5.5' stroke='%233d5545' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --shadow-sm: 0 1px 2px rgba(20, 50, 28, 0.06), 0 2px 8px rgba(20, 50, 28, 0.04);
+  --shadow-md: 0 2px 4px rgba(20, 50, 28, 0.05), 0 14px 34px rgba(20, 50, 28, 0.09);
+  --shadow-lg: 0 30px 80px rgba(8, 30, 14, 0.28);
+}
+
+/* Harbor (Settings → Theme): a cool coastal light look — sea mist, deep water blue and signal yellow. */
+:root[data-theme="harbor"] {
+  --ink: #162c3c;
+  --ink-soft: #3d5465;
+  --muted: #5f7484;
+  --paper: #eef4f7;
+  --surface: #fbfdff;
+  --surface-sunk: #e3ecf2;
+  --line: #d5e1e9;
+  --line-strong: #b6cad8;
+  --forest: #1b5273;
+  --forest-deep: #123c57;
+  --forest-soft: #dcebf4;
+  --forest-soft-hover: #c9dfec;
+  --forest-ink: #1a4d6c;
+  --lime: #f3d36b;
+  --lime-soft: #fbf0cc;
+  --orange: #ee7a4a;
+  --orange-ink: #933d16;
+  --orange-soft: #fbe3d6;
+  --danger: #b0392e;
+  --danger-strong: #922d24;
+  --danger-ink: #b0392e;
+  --danger-soft: #f8dfda;
+  --saved-ink: #2f7a70;
+  --page: #dbe6ee;
+  --header-bg: rgba(238, 244, 247, 0.93);
+  --paper-fade: rgba(238, 244, 247, 0);
+  --paper-glow: rgba(120, 190, 220, 0.24);
+  --surface-soft: #f3f8fb;
+  --surface-row: #f7fafc;
+  --drop-target-bg: #fbf3e8;
+  --hairline: rgba(22, 44, 60, 0.07);
+  --tint: rgba(22, 44, 60, 0.09);
+  --tint-track: rgba(27, 82, 115, 0.13);
+  --progress-fill: #1b5273;
+  --progress-border: #c6dce8;
+  --progress-bg: #e3eef5;
+  --progress-done-border: #d4d3a0;
+  --row-line: #e2ebf0;
+  --placeholder: #7f929f;
+  --note-placeholder: #8e9eaa;
+  --focus-ring: #2b7496;
+  --backdrop: rgba(8, 25, 38, 0.56);
+  --toast-bg: #123c57;
+  --toast-shadow: 0 16px 40px rgba(6, 22, 34, 0.32);
+  --app-shadow: 0 24px 70px rgba(15, 40, 58, 0.14);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1.5 1.75 7 7.25l5.5-5.5' stroke='%233d5465' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --shadow-sm: 0 1px 2px rgba(15, 40, 58, 0.06), 0 2px 8px rgba(15, 40, 58, 0.04);
+  --shadow-md: 0 2px 4px rgba(15, 40, 58, 0.05), 0 14px 34px rgba(15, 40, 58, 0.09);
+  --shadow-lg: 0 30px 80px rgba(8, 24, 38, 0.28);
+}
+
+/* Midnight (Settings → Theme): a navy dark look — night sky, harbour blue and moonlight. */
+:root[data-theme="midnight"] {
+  --ink: #e9eef7;
+  --ink-soft: #bcc9db;
+  --muted: #8798ae;
+  --paper: #0d1524;
+  --surface: #142034;
+  --surface-sunk: #1c2a42;
+  --line: #22324c;
+  --line-strong: #384c6b;
+  --forest: #2a4f82;
+  --forest-deep: #1f3d66;
+  --forest-soft: rgba(140, 180, 235, 0.15);
+  --forest-soft-hover: rgba(140, 180, 235, 0.24);
+  --forest-ink: #a6c6f0;
+  --lime: #f0e08a;
+  --lime-soft: rgba(240, 224, 138, 0.14);
+  --orange: #ff9660;
+  --orange-ink: #ffc09c;
+  --orange-soft: rgba(255, 150, 96, 0.16);
+  --danger: #c84b3e;
+  --danger-strong: #a93c31;
+  --danger-ink: #ffa396;
+  --danger-soft: rgba(255, 120, 100, 0.16);
+  --saved-ink: #82c7b0;
+  --page: #070c16;
+  --header-bg: rgba(13, 21, 36, 0.9);
+  --paper-fade: rgba(13, 21, 36, 0);
+  --paper-glow: rgba(240, 224, 138, 0.07);
+  --surface-soft: #111b2d;
+  --surface-row: #131f33;
+  --drop-target-bg: #2b2a24;
+  --progress-fill: #7fb1e8;
+  --progress-border: #2a3f5e;
+  --progress-bg: #132036;
+  --progress-done-border: #665f33;
+  --row-line: #22324c;
+  --placeholder: #7a8ca4;
+  --note-placeholder: #7a8ca4;
+  --focus-ring: #86b8ef;
+  --backdrop: rgba(2, 6, 14, 0.74);
+  --toast-bg: #1e3659;
+  --warn-border: #6a5a30;
+  --warn-bg: #1f2433;
+  --warn-ink: #f0d6a0;
+  --warn-ink-strong: #fbe6c2;
+  --warn-pick-border: #b08b4c;
+  --warn-badge-bg: #3a2c26;
+  --warn-badge-ink: #f6c8aa;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1.5 1.75 7 7.25l5.5-5.5' stroke='%23bcc9db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Espresso (Settings → Theme): a warm coffee dark look — dark roast, crema and caramel. */
+:root[data-theme="espresso"] {
+  --ink: #f2e9df;
+  --ink-soft: #cfbdae;
+  --muted: #9e8c7e;
+  --paper: #17110e;
+  --surface: #221915;
+  --surface-sunk: #2c211b;
+  --line: #382a22;
+  --line-strong: #553f33;
+  --forest: #7a4a32;
+  --forest-deep: #5f3825;
+  --forest-soft: rgba(226, 170, 130, 0.15);
+  --forest-soft-hover: rgba(226, 170, 130, 0.24);
+  --forest-ink: #e3b18d;
+  --lime: #f0cf7f;
+  --lime-soft: rgba(240, 207, 127, 0.14);
+  --saved-ink: #8fc9a6;
+  --page: #0d0907;
+  --header-bg: rgba(23, 17, 14, 0.9);
+  --paper-fade: rgba(23, 17, 14, 0);
+  --paper-glow: rgba(240, 207, 127, 0.07);
+  --surface-soft: #1d1511;
+  --surface-row: #1f1612;
+  --drop-target-bg: #33281c;
+  --progress-fill: #d9a273;
+  --progress-border: #4a382c;
+  --progress-bg: #241a14;
+  --progress-done-border: #665433;
+  --row-line: #382a22;
+  --placeholder: #927f70;
+  --note-placeholder: #927f70;
+  --focus-ring: #e2ad83;
+  --backdrop: rgba(5, 3, 2, 0.74);
+  --toast-bg: #3a281e;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1.5 1.75 7 7.25l5.5-5.5' stroke='%23cfbdae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Neon wave (Settings → Theme): a dark night-club look — deep violet night with
+   magenta, cyan and violet lights; chips and buttons glow in neon colours. */
+:root[data-theme="neon"] {
+  color-scheme: dark;
+
+  --ink: #f1e9ff;
+  --ink-soft: #c3b5ea;
+  --muted: #9083bd;
+  --paper: #0b0618;
+  --surface: #150d2b;
+  --surface-sunk: #1e1439;
+  --line: #2c1f52;
+  --line-strong: #4a3684;
+  --forest: #5a2bb8;
+  --forest-deep: #45208f;
+  --forest-soft: rgba(178, 92, 255, 0.16);
+  --forest-soft-hover: rgba(178, 92, 255, 0.26);
+  --forest-ink: #e08bff;
+  --lime: #5cf2ff;
+  --lime-soft: rgba(92, 242, 255, 0.14);
+  --orange: #ff7ac8;
+  --orange-ink: #ff9ed8;
+  --orange-soft: rgba(255, 122, 200, 0.16);
+  --danger: #ff5c7a;
+  --danger-strong: #d93f5f;
+  --danger-ink: #ff8fa5;
+  --danger-soft: rgba(255, 92, 122, 0.16);
+  --saved-ink: #5cf2c4;
+  --page: #05030c;
+  --header-bg: rgba(11, 6, 24, 0.88);
+  --paper-fade: rgba(11, 6, 24, 0);
+  --paper-glow: rgba(255, 79, 216, 0.12);
+  --surface-soft: #110a24;
+  --surface-row: #130c28;
+  --drop-target-bg: #241540;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.1);
+  --tint-track: rgba(255, 255, 255, 0.12);
+  --progress-fill: #5cf2ff;
+  --progress-border: #3a2a70;
+  --progress-bg: #150f2e;
+  --progress-done-border: #6d3f9e;
+  --row-line: #261a49;
+  --placeholder: #8a7db5;
+  --note-placeholder: #8a7db5;
+  --focus-ring: #5cf2ff;
+  --backdrop: rgba(3, 1, 10, 0.76);
+  --toast-bg: #3a1d6e;
+  --app-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+
+  --warn-border: #7a4a9e;
+  --warn-bg: #22133f;
+  --warn-ink: #ffc9e8;
+  --warn-ink-strong: #ffe2f3;
+  --warn-pick-border: #d06bff;
+  --warn-badge-bg: #3d1c5e;
+  --warn-badge-ink: #ffb8e2;
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1.5 1.75 7 7.25l5.5-5.5' stroke='%23c3b5ea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Neon wave: soft light waves wash over the violet night page. */
+:root[data-theme="neon"] .app {
+  background:
+    radial-gradient(60% 42% at 100% 0%, rgba(255, 61, 216, 0.22), transparent 70%),
+    radial-gradient(58% 40% at 0% 34%, rgba(53, 242, 255, 0.13), transparent 72%),
+    radial-gradient(70% 46% at 50% 100%, rgba(138, 92, 255, 0.18), transparent 72%),
+    var(--paper);
+}
+
+/* Neon wave: stop chips, preview chips and badges glow in their own ink colour. */
+:root[data-theme="neon"] .walk-item,
+:root[data-theme="neon"] .route-preview__chip,
+:root[data-theme="neon"] .parse-row__section,
+:root[data-theme="neon"] .layout-row__badge {
+  box-shadow:
+    0 0 14px -4px currentColor,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="neon"] .walk-item.is-checked {
+  box-shadow: none;
+}
+
+/* Neon wave: primary buttons and the active step light up with a magenta →
+   violet → cyan tube gradient. */
+:root[data-theme="neon"] .button--primary,
+:root[data-theme="neon"] .stepper__button.is-active {
+  color: #0b0618;
+  background: linear-gradient(100deg, #ff4fd8 0%, #9d6bff 48%, #35e9ff 100%);
+  box-shadow:
+    0 0 18px -4px rgba(255, 79, 216, 0.7),
+    0 0 26px -8px rgba(53, 233, 255, 0.65);
+}
+
+:root[data-theme="neon"] .button--primary:hover:not(:disabled) {
+  background: linear-gradient(100deg, #ff6ee0 0%, #b085ff 48%, #5fecff 100%);
+}
+
+:root[data-theme="neon"] .stepper__button.is-active .stepper__num {
+  background: #0b0618;
+  color: #35e9ff;
+}
+
+:root[data-theme="neon"] .theme-toggle {
+  box-shadow:
+    inset 0 0 0 1px rgba(92, 242, 255, 0.35),
+    0 0 10px -3px rgba(92, 242, 255, 0.6);
 }
 
 /* OLED black (Settings → Theme). True #000 backgrounds, slightly raised surfaces. */
@@ -709,6 +1018,22 @@ textarea:focus-visible,
   fill: #2a6557;
 }
 
+:root[data-theme="midnight"] .wordmark rect {
+  fill: #2a4f82;
+}
+
+:root[data-theme="espresso"] .wordmark rect {
+  fill: #7a4a32;
+}
+
+:root[data-theme="neon"] .wordmark rect {
+  fill: #7b3fe4;
+}
+
+:root[data-theme="neon"] .wordmark {
+  filter: drop-shadow(0 0 6px rgba(53, 233, 255, 0.55));
+}
+
 /* ---------- List divider + settings dialog ---------- */
 
 .walk-divider {
@@ -949,7 +1274,7 @@ textarea:focus-visible,
 
 .theme-choices {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -974,24 +1299,48 @@ textarea:focus-visible,
   color: var(--ink);
 }
 
+/* Each swatch splits diagonally: page colour on top, brand fill underneath. */
 .theme-choice__swatch {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .theme-choice--light .theme-choice__swatch {
-  background: #f6f1e4;
+  background: linear-gradient(135deg, #f6f1e4 0 50%, #18463b 50% 100%);
 }
 
 .theme-choice--dark .theme-choice__swatch {
-  background: #172723;
+  background: linear-gradient(135deg, #172723 0 50%, #2a6557 50% 100%);
 }
 
 .theme-choice--oled .theme-choice__swatch {
-  background: #000000;
+  background: linear-gradient(135deg, #000000 0 50%, #2a6557 50% 100%);
+}
+
+.theme-choice--garden .theme-choice__swatch {
+  background: linear-gradient(135deg, #f2f6ea 0 50%, #23603a 50% 100%);
+}
+
+.theme-choice--neon .theme-choice__swatch {
+  background: linear-gradient(135deg, #0b0618 0 50%, #b23cff 50% 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(92, 242, 255, 0.5),
+    0 0 8px -2px rgba(178, 60, 255, 0.7);
+}
+
+.theme-choice--harbor .theme-choice__swatch {
+  background: linear-gradient(135deg, #eef4f7 0 50%, #1b5273 50% 100%);
+}
+
+.theme-choice--midnight .theme-choice__swatch {
+  background: linear-gradient(135deg, #0d1524 0 50%, #2a4f82 50% 100%);
+}
+
+.theme-choice--espresso .theme-choice__swatch {
+  background: linear-gradient(135deg, #17110e 0 50%, #7a4a32 50% 100%);
 }
 
 /* ---------- Animations ---------- */

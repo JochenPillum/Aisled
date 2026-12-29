@@ -9,7 +9,7 @@ web app in the root folder is unchanged and does not know this folder exists.
 |---|---|
 | App name | **Aisled** |
 | App ID | `app.aisled.mobile` |
-| Version | `1.02-alpha` (versionCode 3) |
+| Version | `1.05` (versionCode 6) |
 | Android | minSdk 26 (Android 8.0), target/compile SDK 37 |
 | Network | only for optional cloud sync (off by default) to the WebDAV/S3 storage you configure — otherwise the whole app, fonts and your saved list live on the device |
 
@@ -20,7 +20,7 @@ mobile/
   assets/                 brand source images (icon, adaptive layers, splash light/dark)
   www/                    generated: copy of ../dist (the web bundle that gets packaged)
   android/                Android Studio / Gradle project
-  builds/                 build output: aisled-debug.apk (v1.02-alpha), aisled-release.apk, aisled-release.aab
+  builds/                 build output: aisled-debug.apk (v1.05), aisled-release.apk, aisled-release.aab
   tools/
     sync-mobile-web.mjs   copies ../dist → www (checks relative asset paths)
     make-assets.mjs       draws assets/*.png with sharp
@@ -46,12 +46,12 @@ copies it into `android/.../assets/public` and updates the native plugin lists.
 ### Ready-made APK
 
 GitHub release: the [latest release](../../../releases/latest) carries
-`aisled-1.02-alpha.apk` (same build as `builds/aisled-debug.apk`), named
+`aisled-1.05.apk` (same build as `builds/aisled-debug.apk`), named
 `aisled-<version>.apk` for each version.
 
 `builds/aisled-debug.apk` is a debug-signed, installable build of the current
-web app (version 1.02-alpha). GitHub release assets are named `aisled-<version>.apk`
-(for example `aisled-1.02-alpha.apk`). Copy it to a phone and open it (allow
+web app (version 1.05). GitHub release assets are named `aisled-<version>.apk`
+(for example `aisled-1.05.apk`). Copy it to a phone and open it (allow
 "install unknown apps"), or:
 
 ```sh
@@ -99,7 +99,7 @@ emulator with the ▶ button).
 3. Build. `bun run aab:release` produces the **AAB** the Play Store wants
    (`builds/aisled-release.aab`); `bun run apk:release` produces an APK for
    direct installs. Bump the version for every upload with
-   `-PaisledVersionCode=4 -PaisledVersionName=1.02` passed to
+   `-PaisledVersionCode=6 -PaisledVersionName=1.05` passed to
    `tools/android-build.sh`, or edit `versionCode`/`versionName` in
    `android/app/build.gradle`.
 4. Play Console → create app → upload the AAB to a testing track first, then
@@ -139,6 +139,9 @@ bun run assets     # regenerates the PNGs, then all Android mipmaps and splash s
 - **Sharing, saving files and backups.** *Share list* opens Android's share
   sheet, and *Save .txt* opens the system "save as" picker through the local
   `SaveFilePlugin` (`android/app/src/main/java/app/aisled/mobile/SaveFilePlugin.java`).
+  The customer-card button uses its own local `CardAppPlugin` next to it, which
+  only lists and launches the supported loyalty apps declared under `<queries>`
+  in `AndroidManifest.xml`.
   Backup export and import use the browser download / file input inside the
   WebView. These paths are reviewed in code and covered by logic tests but have
   not been exercised on a real device here — test them on a phone before

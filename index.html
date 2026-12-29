@@ -10,12 +10,20 @@
     />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // Light is the standard. Only a saved dark or OLED black choice turns the
-      // lights off — applied before first paint so a returning dark-mode user
-      // sees no flash.
+      // Light is the standard. Any other saved theme (dark, OLED black, garden,
+      // harbor, midnight, espresso, neon) is applied before first paint
+      // so a returning user sees no flash of the wrong colours.
       try {
         var theme = localStorage.getItem("aisled:theme");
-        if (theme === "dark" || theme === "oled") {
+        if (
+          theme === "dark" ||
+          theme === "oled" ||
+          theme === "garden" ||
+          theme === "harbor" ||
+          theme === "midnight" ||
+          theme === "espresso" ||
+          theme === "neon"
+        ) {
           document.documentElement.dataset.theme = theme;
         }
       } catch (e) {}

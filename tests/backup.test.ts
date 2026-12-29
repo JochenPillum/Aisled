@@ -2,11 +2,14 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   backupFilename,
   buildBackup,
+  buildSelectiveBackup,
   mergeImportedData,
   parseImportedText,
   prepareImportedData,
   serializeBackup,
   summarizeData,
+  type BackupSettings,
+  type ExportSelection,
 } from "../src/lib/backup";
 import {
   activeLayout,
@@ -441,5 +444,32 @@ describe("adding an imported backup to existing data", () => {
       ["Duschgel"],
     ]);
     expect(layout.activeListId).toBe("list_2");
+  });
+});
+
+describe("backup settings: theme", () => {
+  const selection: ExportSelection = { settings: true, layouts: "none", layoutIds: [], colours: false };
+  const prefs = { largerView: false, colorblind: false, moveChecked: false };
+  const settingsFor = (theme: string): BackupSettings =>
+    ({ lang: "en", theme, prefs }) as unknown as BackupSettings;
+
+  test.each(["light", "dark", "oled", "garden", "harbor", "midnight", "espresso", "neon"])(
+    "a settings-only backup keeps the %s theme",
+    (theme) => {
+      const file = buildSelectiveBackup(null, selection, settingsFor(theme));
+      expect(file).not.toBeNull();
+      const result = parseImportedText(JSON.stringify(file));
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.settings?.theme).toBe(theme);
+    },
+  );
+
+  test("an unknown theme in a backup falls back to light", () => {
+    const file = buildSelectiveBackup(null, selection, settingsFor("sepia"));
+    const result = parseImportedText(JSON.stringify(file));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.settings?.theme).toBe("light");
   });
 });

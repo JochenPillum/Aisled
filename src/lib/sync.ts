@@ -1,3 +1,4 @@
+import { normalizeCardApp } from "./cardApps";
 import {
   SECTION_TYPES,
   type AppData,
@@ -34,6 +35,8 @@ export type LayoutRecord = {
   name: string;
   storeType: StoreType;
   sections: Section[];
+  /** Package name of the store's customer-card app, or null. */
+  cardApp: string | null;
   /** Position of the store in the layout switcher (0 = first). */
   order: number;
 };
@@ -94,6 +97,7 @@ export function dataToRecords(data: AppData | null | undefined): SyncRecords {
       name: layout.name,
       storeType: layout.storeType,
       sections: layout.sections.map(plainSection),
+      cardApp: normalizeCardApp(layout.cardApp),
       order: layoutIndex,
     });
     layout.lists.forEach((list, listIndex) => {
@@ -169,6 +173,7 @@ function cleanLayout(raw: Record<string, unknown> | null | undefined): LayoutRec
     name: typeof raw.name === "string" ? raw.name : "",
     storeType: raw.storeType === "drugstore" ? "drugstore" : "grocery",
     sections: parseSections(raw.sections),
+    cardApp: normalizeCardApp(raw.cardApp),
     order: asOrder(raw.order),
   };
 }
@@ -291,6 +296,7 @@ export function recordsToData(records: RawRecords, previous: AppData | null = nu
       sections: record.sections,
       lists,
       activeListId,
+      cardApp: record.cardApp,
     };
   });
 
@@ -559,6 +565,12 @@ export function createSyncEngine(
   let disposed = false;
   let unsubscribers: Array<() => void> = [];
   let queue: Promise<void> = Promise.resolve();
+  // A push writes in several batches (lists, items, layouts). The store
+  // notifies after each one, which would let the app see half-written data
+  // (e.g. a list without its layout). Hold those notices back and send one
+  // after the whole push has finished.
+  let pushing = 0;
+  let pushChanged = false;
 
   async function ensureStore(): Promise<SyncStoreLike> {
     if (store) return store;
@@ -572,7 +584,12 @@ export function createSyncEngine(
           store = opened;
           unsubscribers.push(
             opened.onChange(() => {
-              if (!disposed) callbacks.onStoreChange();
+              if (disposed) return;
+              if (pushing > 0) {
+                pushChanged = true;
+                return;
+              }
+              callbacks.onStoreChange();
             }),
           );
           unsubscribers.push(
@@ -616,12 +633,22 @@ export function createSyncEngine(
         if (disposed) return;
         const diff = diffRecords(readRecords(opened), dataToRecords(data));
         if (diff.empty) return;
-        for (const collection of PUT_ORDER) {
-          const rows = diff.puts[collection];
-          if (rows && rows.length > 0) await opened.putAll(collection, rows);
-        }
-        for (const collection of REMOVE_ORDER) {
-          for (const id of diff.removes[collection]) await opened.remove(collection, id);
+        pushing++;
+        pushChanged = false;
+        try {
+          for (const collection of PUT_ORDER) {
+            const rows = diff.puts[collection];
+            if (rows && rows.length > 0) await opened.putAll(collection, rows);
+          }
+          for (const collection of REMOVE_ORDER) {
+            for (const id of diff.removes[collection]) await opened.remove(collection, id);
+          }
+        } finally {
+          pushing--;
+          if (pushing === 0 && pushChanged && !disposed) {
+            pushChanged = false;
+            callbacks.onStoreChange();
+          }
         }
       });
     },

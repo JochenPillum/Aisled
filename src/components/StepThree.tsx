@@ -3,12 +3,16 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  CreditCard,
   ListPlus,
   Pencil,
   Share2,
   ShoppingBasket,
   Trash2,
 } from "lucide-react";
+import { cardAppByPackage } from "../lib/cardApps";
+import { CardAppPromptDialog } from "./CardAppDialog";
+import { QuickAdd, type QuickAddItem } from "./QuickAdd";
 import {
   displaySectionName,
   formatQuantity,
@@ -20,7 +24,6 @@ import {
 } from "../lib/groceries";
 import { useI18n } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
-import { isDarkTheme } from "../lib/theme";
 
 /** One filled list shown as its own panel on the List step. */
 export interface StepThreePanel {
@@ -30,6 +33,8 @@ export interface StepThreePanel {
   name: string;
   sections: Section[];
   items: Item[];
+  /** Package name of the store's customer-card app, or null when none is chosen. */
+  cardApp: string | null;
 }
 
 interface StepThreeProps {
@@ -46,7 +51,10 @@ interface StepThreeProps {
   onEdit: (layoutId: string, listId: string, item: Item) => void;
   onClearChecked: (layoutId: string, listId: string) => void;
   onClearAll: (layoutId: string, listId: string) => void;
-  onAddMore: (layoutId: string, listId: string) => void;
+  /** Adds the items from the inline quick-add box to this list. */
+  onQuickAdd: (layoutId: string, listId: string, items: QuickAddItem[]) => void;
+  /** Finished list: opens the store's customer-card app. */
+  onOpenCardApp: (packageName: string) => void;
   /** Empty state: "Write my list" opens the Items step for the active store. */
   onWrite: () => void;
   onEditRoute: () => void;
@@ -65,7 +73,8 @@ interface WalkPanelProps {
   onEdit: (layoutId: string, listId: string, item: Item) => void;
   onClearChecked: (layoutId: string, listId: string) => void;
   onClearAll: (layoutId: string, listId: string) => void;
-  onAddMore: (layoutId: string, listId: string) => void;
+  onQuickAdd: (layoutId: string, listId: string, items: QuickAddItem[]) => void;
+  onOpenCardApp: (packageName: string) => void;
 }
 
 function WalkPanel({
@@ -78,12 +87,13 @@ function WalkPanel({
   onEdit,
   onClearChecked,
   onClearAll,
-  onAddMore,
+  onQuickAdd,
+  onOpenCardApp,
 }: WalkPanelProps) {
   const { lang, tr } = useI18n();
   const { prefs, theme } = useSettings();
-  const darkInk = isDarkTheme(theme);
   const { layoutId, listId, name, sections, items } = panel;
+  const cardApp = cardAppByPackage(panel.cardApp);
 
   // `route` is the walking order (used for the colour key); `ordered` is what
   // the list shows — with the preference on, ticked-off items sink to the bottom.
@@ -106,6 +116,9 @@ function WalkPanel({
   // item resets it so the list folds again the next time it is finished.
   const [showDone, setShowDone] = useState(false);
   const minimized = allDone && !showDone;
+  // The inline "Add an item" box under the list. It stays on this step so the
+  // keyboard opens right here instead of jumping back to the note pad.
+  const [adding, setAdding] = useState(false);
   function handleToggleItem(itemId: string) {
     const target = items.find((candidate) => candidate.id === itemId);
     if (target?.checked) setShowDone(false);
@@ -117,6 +130,18 @@ function WalkPanel({
     `${pickedUp} von ${total} ${total === 1 ? "Artikel" : "Artikeln"}`,
   );
 
+  // Shown only once the list is finished and the store has a card app chosen.
+  const cardButton = cardApp ? (
+    <button
+      type="button"
+      className="button button--primary walk-card-button"
+      onClick={() => onOpenCardApp(cardApp.packageName)}
+    >
+      <CreditCard size={19} aria-hidden="true" />
+      {tr(`Open ${cardApp.name}`, `${cardApp.name} öffnen`)}
+    </button>
+  ) : null;
+
   const colorKey = useMemo(() => {
     const seen = new Set<string>();
     const key: { key: string; label: string; color: string; ink: string }[] = [];
@@ -124,7 +149,7 @@ function WalkPanel({
       const id = entry.section?.id ?? "__unsorted__";
       if (seen.has(id)) continue;
       seen.add(id);
-      const colors = sectionColors(entry.section?.type ?? null, prefs.colorblind, false, entry.section?.color);
+      const colors = sectionColors(entry.section?.type ?? null, prefs.colorblind, theme, entry.section?.color);
       key.push({
         key: id,
         label: entry.section ? displaySectionName(entry.section, lang) : tr("Unsorted", "Nicht zugeordnet"),
@@ -133,7 +158,7 @@ function WalkPanel({
       });
     }
     return key;
-  }, [route, lang, tr, prefs.colorblind]);
+  }, [route, lang, tr, prefs.colorblind, theme]);
 
   return (
     <section
@@ -144,34 +169,37 @@ function WalkPanel({
       }}
     >
       {minimized ? (
-        <button
-          type="button"
-          className="walk-progress is-done is-minimized"
-          aria-expanded={false}
-          onClick={() => setShowDone(true)}
-          title={tr("Show the finished list", "Fertige Liste anzeigen")}
-        >
-          <span className="walk-progress__top">
-            <span className="walk-progress__title">
-              <span className="walk-progress__name-row">
-                {multi && (
-                  <span className="walk-progress__step" aria-hidden="true">
-                    {stepNumber}
-                  </span>
-                )}
-                <strong>{name}</strong>
+        <>
+          <button
+            type="button"
+            className="walk-progress is-done is-minimized"
+            aria-expanded={false}
+            onClick={() => setShowDone(true)}
+            title={tr("Show the finished list", "Fertige Liste anzeigen")}
+          >
+            <span className="walk-progress__top">
+              <span className="walk-progress__title">
+                <span className="walk-progress__name-row">
+                  {multi && (
+                    <span className="walk-progress__step" aria-hidden="true">
+                      {stepNumber}
+                    </span>
+                  )}
+                  <strong>{name}</strong>
+                </span>
+                <small>{countLabel}</small>
               </span>
-              <small>{countLabel}</small>
+              <span className="walk-progress__done">
+                {tr("Finished", "Fertig")}
+                <ChevronDown size={18} aria-hidden="true" />
+              </span>
             </span>
-            <span className="walk-progress__done">
-              {tr("Finished", "Fertig")}
-              <ChevronDown size={18} aria-hidden="true" />
+            <span className="walk-progress__hint">
+              {tr("All picked up · tap to show list", "Alles abgehakt · zum Anzeigen tippen")}
             </span>
-          </span>
-          <span className="walk-progress__hint">
-            {tr("All picked up · tap to show list", "Alles abgehakt · zum Anzeigen tippen")}
-          </span>
-        </button>
+          </button>
+          {cardButton}
+        </>
       ) : (
         <>
           <div
@@ -232,6 +260,8 @@ function WalkPanel({
             </div>
           </div>
 
+          {cardButton}
+
           <div
             className="color-key"
             aria-label={tr("Item colours match your stops", "Farben der Artikel entsprechen deinen Stationen")}
@@ -250,7 +280,7 @@ function WalkPanel({
               const { color: background, ink } = sectionColors(
                 section?.type ?? null,
                 prefs.colorblind,
-                darkInk,
+                theme,
                 section?.color,
               );
               const stopName = section ? displaySectionName(section, lang) : tr("Unsorted", "Nicht zugeordnet");
@@ -312,15 +342,25 @@ function WalkPanel({
             })}
           </ol>
 
+          {adding && (
+            <QuickAdd
+              sections={sections}
+              onAdd={(parsed) => onQuickAdd(layoutId, listId, parsed)}
+              onClose={() => setAdding(false)}
+            />
+          )}
+
           <div className="walk-links">
-            <button
-              type="button"
-              className="button button--ghost"
-              onClick={() => onAddMore(layoutId, listId)}
-            >
-              <ListPlus size={18} aria-hidden="true" />
-              {tr("Add more items", "Weitere Artikel hinzufügen")}
-            </button>
+            {!adding && (
+              <button
+                type="button"
+                className="button button--ghost"
+                onClick={() => setAdding(true)}
+              >
+                <ListPlus size={18} aria-hidden="true" />
+                {tr("Add more items", "Weitere Artikel hinzufügen")}
+              </button>
+            )}
             <button
               type="button"
               className="button button--ghost"
@@ -347,12 +387,27 @@ export function StepThree({
   onEdit,
   onClearChecked,
   onClearAll,
-  onAddMore,
+  onQuickAdd,
+  onOpenCardApp,
   onWrite,
   onEditRoute,
   onShare,
 }: StepThreeProps) {
   const { tr } = useI18n();
+  // Package name of the store's card app offered when the last open item of
+  // its list is ticked off (null = no dialog open).
+  const [cardPrompt, setCardPrompt] = useState<string | null>(null);
+
+  function handleToggle(layoutId: string, listId: string, itemId: string) {
+    const panel = panels.find((entry) => entry.layoutId === layoutId && entry.listId === listId);
+    onToggle(layoutId, listId, itemId);
+    if (!panel) return;
+    const item = panel.items.find((entry) => entry.id === itemId);
+    // Only ticking an open item can finish a list; unticking never does.
+    if (!item || item.checked) return;
+    if (panel.items.some((entry) => entry.id !== itemId && !entry.checked)) return;
+    if (cardAppByPackage(panel.cardApp)) setCardPrompt(panel.cardApp);
+  }
 
   if (panels.length === 0) {
     return (
@@ -397,6 +452,8 @@ export function StepThree({
     );
   }
 
+  const promptApp = cardAppByPackage(cardPrompt);
+
   return (
     <div className="step-body step-body--with-bar">
       <div className="walk-stack">
@@ -408,11 +465,12 @@ export function StepThree({
             multi={panels.length > 1}
             isActive={panelKey(panel) === activeListKey}
             onActivate={onActivate}
-            onToggle={onToggle}
+            onToggle={handleToggle}
             onEdit={onEdit}
             onClearChecked={onClearChecked}
             onClearAll={onClearAll}
-            onAddMore={onAddMore}
+            onQuickAdd={onQuickAdd}
+            onOpenCardApp={onOpenCardApp}
           />
         ))}
       </div>
@@ -423,6 +481,17 @@ export function StepThree({
           {tr("Share list", "Liste teilen")}
         </button>
       </div>
+
+      {promptApp && (
+        <CardAppPromptDialog
+          app={promptApp}
+          onOpen={() => {
+            setCardPrompt(null);
+            onOpenCardApp(promptApp.packageName);
+          }}
+          onClose={() => setCardPrompt(null)}
+        />
+      )}
     </div>
   );
 }
