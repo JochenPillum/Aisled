@@ -53,14 +53,11 @@
         <package android:name="de.online.norma" />
         <package android:name="de.globus.meinglobus" />
         <package android:name="de.bela.mobile.familago" />
-<<<<<<< HEAD
         <package android:name="de.hit.android.hitapp" />
         <package android:name="edeka.it.mobileb2c.app.marktkauf" />
         <package android:name="de.budnikowsky.meinbudni" />
         <package android:name="de.biomarkt.loyalty.android" />
         <package android:name="de.wasgau.app" />
         <package android:name="de.feneberg.feneberg" />
-=======
->>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
     </queries>
 </manifest>

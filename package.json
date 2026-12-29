@@ -1,10 +1,6 @@
 {
   "name": "aisled",
-<<<<<<< HEAD
   "version": "1.0.5",
-=======
-  "version": "1.0.4-beta.1",
->>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
   "private": true,
   "license": "EUPL-1.2",
   "type": "module",

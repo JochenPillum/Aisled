@@ -92,13 +92,8 @@ export function CardAppDialog({ selected, onSelect, onClose }: CardAppDialogProp
       {!native && apps !== null && apps.length > 0 && (
         <p className="form-hint">
           {tr(
-<<<<<<< HEAD
             "In a browser the button tries the app’s link on Android and iPhone, where one is known; the Aisled Android app can open any installed card app. The choice is saved with this store either way.",
             "Im Browser versucht der Button den Link der App auf Android und iPhone, sofern einer bekannt ist; die Aisled-Android-App kann jede installierte Kundenkarten-App öffnen. Die Auswahl wird trotzdem beim Laden gespeichert.",
-=======
-            "In the browser the app can’t be opened from Aisled; the button works in the Android app. The choice is saved with this store either way.",
-            "Im Browser lässt sich die App nicht aus Aisled heraus öffnen; der Button funktioniert in der Android-App. Die Auswahl wird trotzdem beim Laden gespeichert.",
->>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
           )}
         </p>
       )}
@@ -164,13 +159,8 @@ interface CardAppLauncherDialogProps {
 /**
  * Launcher behind the button on the start page: lists every supported
  * customer-card app installed on the device (Android) and opens the one that
-<<<<<<< HEAD
  * is tapped. In a browser all apps are listed with a note that opening there
  * tries each app's link on Android and iPhone.
-=======
- * is tapped. In a browser all apps are listed with a note that opening only
- * works in the Android app.
->>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
  */
 export function CardAppLauncherDialog({ onOpen, onClose }: CardAppLauncherDialogProps) {
   const { tr } = useI18n();
@@ -232,13 +222,8 @@ export function CardAppLauncherDialog({ onOpen, onClose }: CardAppLauncherDialog
       {!native && apps !== null && apps.length > 0 && (
         <p className="form-hint">
           {tr(
-<<<<<<< HEAD
             "In a browser the launcher tries each app’s link on Android and iPhone, where one is known; the Aisled Android app opens every installed card app.",
             "Im Browser versucht der Launcher den Link der jeweiligen App auf Android und iPhone, sofern einer bekannt ist; die Aisled-Android-App öffnet jede installierte Kundenkarten-App.",
-=======
-            "In the browser the app can’t be opened from Aisled; the launcher works in the Android app.",
-            "Im Browser lässt sich die App nicht aus Aisled heraus öffnen; der Launcher funktioniert in der Android-App.",
->>>>>>> 9a1d9eaf888fb1214b41f4b11b8f58f5818efa96
           )}
         </p>
       )}
