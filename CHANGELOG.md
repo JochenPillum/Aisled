@@ -20,6 +20,7 @@ the app's own scheme (`1.01`, `1.02`, `1.02-alpha`, …).
 - **Android app (1.05, versionCode 6):** rebuilt from the same web bundle. Release downloads for this version: `aisled-1.05.apk`, `aisled-server-1.05.zip`, Docker `ghcr.io/jochenpillum/aisled:1.05` (also tagged `:latest`).
 - The look list is now Light, Dark, OLED black, Garden, Harbor, Midnight, Espresso and Neon wave (two light looks, three dark looks).
 - **Tests:** the suite is now 396 tests in eleven files; the theme tests cover the Neon wave palette (38 stops, contrast, distinct chips), the light/dark round trips of the toggle and bad or blocked theme memory.
+- **Android build tooling audit fix:** `mobile/package.json` overrides `node-html-parser` to 9.0.25, so the icon generator no longer pulls the vulnerable `domutils@2.8.0` (two high advisories). `bun audit` and `bun audit --audit-level=high` (the CI job) now report no vulnerabilities in both lockfiles, and `capacitor-assets generate --android` still produces the same icons.
 
 #### Good to know
 
@@ -143,6 +144,7 @@ folgen dem eigenen Schema der App (`1.01`, `1.02`, `1.02-alpha`, …).
 - **Android-App (1.05, versionCode 6):** neu gebaut aus demselben Web-Bundle. Release-Dateien dieser Version: `aisled-1.05.apk`, `aisled-server-1.05.zip`, Docker `ghcr.io/jochenpillum/aisled:1.05` (auch als `:latest`).
 - Die Liste der Designs ist jetzt Hell, Dunkel, OLED-Schwarz, Garten, Hafen, Mitternacht, Espresso und Neonwelle (zwei helle Looks, drei dunkle Looks).
 - **Tests:** Die Suite umfasst jetzt 396 Tests in elf Dateien; die Theme-Tests prüfen die Neonwelle-Palette (38 Stationen, Kontrast, unterschiedliche Chips), die Hell/Dunkel-Rundreisen der Umschaltung und fehlerhaften bzw. blockierten Theme-Speicher.
+- **Audit-Fix für die Android-Build-Werkzeuge:** `mobile/package.json` überschreibt `node-html-parser` auf 9.0.25, sodass der Icon-Generator nicht mehr das verwundbare `domutils@2.8.0` (zwei High-Advisories) mitzieht. `bun audit` und `bun audit --audit-level=high` (der CI-Job) melden jetzt in beiden Lockfiles keine Schwachstellen, und `capacitor-assets generate --android` erzeugt weiterhin dieselben Icons.
 
 #### Gut zu wissen
 

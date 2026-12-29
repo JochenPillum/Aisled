@@ -29,6 +29,7 @@ The repository lives at `github.com/JochenPillum/Aisled`; registry names are low
 - **The APK is debug-signed** for sideloading and testing. It is not a Play Store build; see `mobile/README.md` for release signing. **Android only** — iOS is not supported.
 - **Cloud sync is still an alpha.** The merge logic, the sync engine and the two-device merge with the storage library are covered by automated tests, but a real connection to a real Nextcloud/WebDAV/S3 account and syncing between two real phones have not been exercised yet. The sync file is **not encrypted**.
 - **Card apps are opened, never read:** Aisled only lists the supported apps installed on the phone and brings the chosen one to the foreground. Nothing is shared with it, and no card number, points or account is touched.
+- **Release tooling:** the Android icon generator no longer depends on a vulnerable parser (`bun audit` is clean for both lockfiles).
 - **Full history:** what changed in each version is listed in `CHANGELOG.md`.
 
 ### License and how this was made
@@ -64,6 +65,7 @@ Das Repository liegt unter `github.com/JochenPillum/Aisled`; Registry-Namen sind
 - **Die APK ist mit einem Debug-Schlüssel signiert** — zum Sideloaden und Testen. Sie ist kein Play-Store-Build; siehe `mobile/README.md` zum Signieren von Release-Builds. **Nur Android** — iOS wird nicht unterstützt.
 - **Cloud-Sync ist weiterhin eine Alpha.** Zusammenführungslogik, Sync-Engine und die Zusammenführung zweier Geräte mit der Speicher-Bibliothek sind durch automatische Tests abgedeckt, aber eine echte Verbindung zu einem echten Nextcloud-/WebDAV-/S3-Konto und der Abgleich zwischen zwei echten Handys wurden noch nicht ausprobiert. Die Sync-Datei ist **nicht verschlüsselt**.
 - **Kundenkarten-Apps werden nur geöffnet, nie gelesen:** Aisled fragt nur ab, welche der unterstützten Apps auf dem Handy installiert sind, und holt die gewählte App in den Vordergrund. Mit ihr werden keine Daten geteilt, und Kartennummer, Punkte oder Konto werden nicht angefasst.
+- **Release-Werkzeuge:** Der Android-Icon-Generator hängt nicht mehr von einem verwundbaren Parser ab (`bun audit` ist für beide Lockfiles sauber).
 - **Vollständiger Verlauf:** Was sich in welcher Version geändert hat, steht in `CHANGELOG.md`.
 
 ### Lizenz und Entstehung

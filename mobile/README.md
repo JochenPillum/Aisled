@@ -126,6 +126,10 @@ paper-coloured splash for light mode plus a deep-green one for dark mode
 bun run assets     # regenerates the PNGs, then all Android mipmaps and splash screens
 ```
 
+## Dependency override
+
+`package.json` carries `"overrides": { "node-html-parser": "9.0.25" }`. `@capacitor/assets@4.0.0` (the only release line) still pins `node-html-parser@5.4.2`, which pulls `css-select@4 → domutils@2.8.0` with two high advisories. The override moves the icon generator to `node-html-parser@9.0.25` → `css-select@7 → domutils@4.1.2`, so `bun audit --audit-level=high` (run by CI) is clean. Only the generator's unused PWA path touches the parser, and `capacitor-assets generate --android` produces the same icons with the override. Remove it once `@capacitor/assets` depends on a patched parser itself.
+
 ## Notes and limits
 
 - **Same local data as the website, separately stored.** The app keeps its list
